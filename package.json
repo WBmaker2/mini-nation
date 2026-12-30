@@ -1,0 +1,27 @@
+{
+  "name": "mini-nation",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "6명의 가상 시민과 함께 헌법 5조를 설계하고 30일을 비교하는 민주시민 놀이터",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "validate:content": "node scripts/validate-content.mjs",
+    "check": "npm run validate:content && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  }
+}

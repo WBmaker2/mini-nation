@@ -1,0 +1,651 @@
+/* 인쇄 전용 시트는 화면에서 숨긴다. @media print에서 화면 UI와 교체한다. */
+.print-sheet {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 10mm 10mm 11mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body {
+    font-size: 9.5pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .screen-only,
+  .site-header,
+  .site-footer,
+  .toast-region,
+  .skip-link,
+  .noscript,
+  #modal-root,
+  dialog.modal {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+  }
+
+  .print-doc {
+    color: #000000;
+    font-family: var(--font-sans);
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+
+  .print-doc h1,
+  .print-doc h2,
+  .print-doc h3,
+  .print-doc p,
+  .print-doc ol,
+  .print-doc ul {
+    color: #000000;
+  }
+
+  .print-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8mm;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
+    border-bottom: 1.2pt solid #000000;
+  }
+
+  .print-kicker {
+    margin: 0 0 1mm;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .print-head h1 {
+    margin: 0;
+    font-size: 20pt;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .print-preamble {
+    margin: 1.5mm 0 0;
+    font-size: 9.5pt;
+    font-weight: 600;
+  }
+
+  .print-meta {
+    flex: 0 0 auto;
+    text-align: right;
+    font-size: 8.5pt;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .print-meta p {
+    margin: 0;
+  }
+
+  .print-section {
+    margin-top: 3.4mm;
+  }
+
+  .print-doc .print-section:not(.print-page-break) {
+    break-inside: avoid;
+  }
+
+  .print-section h2 {
+    margin: 0 0 1.8mm;
+    padding-bottom: 0.8mm;
+    border-bottom: 0.8pt solid #000000;
+    font-size: 11pt;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    break-after: avoid;
+  }
+
+  .print-clauses {
+    margin: 0;
+    padding-left: 5mm;
+    columns: 2;
+    column-gap: 8mm;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+
+  .print-clauses li {
+    margin-bottom: 1mm;
+    break-inside: avoid;
+    padding-left: 0.5mm;
+  }
+
+  .print-clauses strong {
+    margin-right: 0.8mm;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.4pt;
+    line-height: 1.4;
+  }
+
+  .print-table th,
+  .print-table td {
+    padding: 1.3mm 1.8mm;
+    border: 0.5pt solid #000000;
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .print-table thead th {
+    background: #f0f0f0;
+    font-weight: 700;
+    font-size: 8pt;
+  }
+
+  .print-table tbody th {
+    font-weight: 700;
+  }
+
+  .print-indicators th:nth-child(1),
+  .print-indicators td:nth-child(1) {
+    width: 16%;
+  }
+
+  .print-indicators th:nth-child(2),
+  .print-indicators td:nth-child(2) {
+    width: 14%;
+  }
+
+  .print-indicators th:nth-child(3),
+  .print-indicators td:nth-child(3) {
+    width: 70%;
+  }
+
+  .print-scenes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8mm;
+  }
+
+  .print-scenes li {
+    padding: 0 0 1.6mm;
+    border-bottom: 0.5pt solid #777777;
+    break-inside: avoid;
+  }
+
+  .print-scenes li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .print-scene-no {
+    display: inline-block;
+    margin-right: 2mm;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .print-scenes strong {
+    font-size: 9pt;
+  }
+
+  .print-chip {
+    display: inline-block;
+    margin-left: 2mm;
+    padding: 0.2mm 1.4mm;
+    border: 0.5pt solid #000000;
+    font-size: 7.6pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .print-scenes p {
+    margin: 0.7mm 0 0;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+
+  .print-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7mm;
+  }
+
+  .print-list {
+    margin: 0;
+    padding-left: 4.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+
+  .print-reflections {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2mm;
+  }
+
+  .print-reflections li {
+    break-inside: avoid;
+  }
+
+  .print-question {
+    margin: 0;
+    font-size: 8.8pt;
+    font-weight: 700;
+  }
+
+  .print-answer {
+    min-height: 5mm;
+    margin: 0.8mm 0 0;
+    padding: 0.6mm 0;
+    border-bottom: 0.5pt solid #000000;
+    font-size: 9pt;
+    line-height: 1.45;
+  }
+
+  .print-blank {
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+    margin-top: 0;
+  }
+
+  .print-citizens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.6mm 4mm;
+  }
+
+  .print-citizen {
+    padding: 2mm 2.4mm;
+    border: 0.6pt solid #000000;
+    break-inside: avoid;
+  }
+
+  .print-citizen header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5mm 1.8mm;
+    margin-bottom: 0.8mm;
+  }
+
+  .print-citizen header strong {
+    font-size: 10pt;
+  }
+
+  .print-citizen header span {
+    font-size: 7.8pt;
+    font-weight: 700;
+  }
+
+  .print-citizen p {
+    margin: 0.6mm 0 0;
+    font-size: 8.1pt;
+    line-height: 1.42;
+  }
+
+  .print-needs {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-citizen-view {
+    color: #222222;
+  }
+
+  .print-episode-table-wrap {
+    margin-top: 4mm;
+  }
+
+  .print-episode-table-wrap table th:nth-child(1),
+  .print-episode-table-wrap table td:nth-child(1) {
+    width: 10%;
+  }
+
+  .print-episode-table-wrap table th:nth-child(2),
+  .print-episode-table-wrap table td:nth-child(2) {
+    width: 30%;
+  }
+
+  .print-episode-table-wrap table th:nth-child(3),
+  .print-episode-table-wrap table td:nth-child(3) {
+    width: 60%;
+  }
+
+  .print-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 5mm;
+    margin-top: 4mm;
+    padding-top: 1.6mm;
+    border-top: 0.8pt solid #000000;
+    font-size: 7.4pt;
+    line-height: 1.45;
+  }
+
+  .print-foot p {
+    margin: 0;
+  }
+
+  /* ── 조항 카드 A4: 2열 × 4행, 페이지당 8장 ─────────────────── */
+
+  .print-sheet:has(.cards-print-sheet) {
+    margin: 0;
+  }
+
+  .cards-print-sheet .cards-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
+    gap: 2.6mm;
+    width: 100%;
+    height: 275mm;
+    padding: 0;
+    border: 0;
+    background: #ffffff;
+    color: #000000;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cards-print-sheet .cards-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .cards-print-sheet .clause-print-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 3mm 3.4mm 2.8mm;
+    overflow: hidden;
+    background: #ffffff;
+    color: #000000;
+    border: 0.9pt solid #000000;
+    break-inside: avoid;
+  }
+
+  .cards-print-sheet .clause-card-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 2mm;
+    margin-bottom: 1.4mm;
+    padding-bottom: 1mm;
+    border-bottom: 0.5pt solid #000000;
+    color: #000000;
+    font-size: 6.8pt;
+    line-height: 1.3;
+  }
+
+  .cards-print-sheet .clause-card-title {
+    margin: 0 0 1.1mm;
+    color: #000000;
+    font-size: 12.5pt;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  .cards-print-sheet .clause-card-summary {
+    margin: 0 0 1.8mm;
+    color: #000000;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+
+  .cards-print-sheet .clause-card-details {
+    margin: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1mm;
+    font-size: 8.2pt;
+    line-height: 1.42;
+  }
+
+  .cards-print-sheet .clause-card-details div {
+    display: grid;
+    grid-template-columns: 8.5mm minmax(0, 1fr);
+    gap: 1.2mm;
+    padding-top: 0.9mm;
+    border-top: 0.5pt solid #000000;
+  }
+
+  .cards-print-sheet .clause-card-details dt {
+    color: #000000;
+    font-size: 7.2pt;
+    font-weight: 700;
+  }
+
+  .cards-print-sheet .clause-card-details dd {
+    margin: 0;
+    color: #000000;
+  }
+
+  .cards-print-sheet .cards-page-foot {
+    grid-column: 1 / -1;
+    margin: 0.8mm 0 0;
+    color: #000000;
+    font-size: 6.6pt;
+    line-height: 1.35;
+    text-align: center;
+  }
+}
+
+/* ── 모둠 회의 기록 카드 (A4 1장) ─────────────────────────────── */
+@media print {
+  .meeting-print-sheet .meeting-doc {
+    color: #000000;
+    font-family: var(--font-sans);
+    font-size: 9.2pt;
+    line-height: 1.45;
+  }
+
+  .meeting-print-sheet .meeting-doc h1,
+  .meeting-print-sheet .meeting-doc h2,
+  .meeting-print-sheet .meeting-doc p,
+  .meeting-print-sheet .meeting-doc ol,
+  .meeting-print-sheet .meeting-doc li {
+    color: #000000 !important;
+  }
+
+  .meeting-print-sheet .meeting-doc-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6mm;
+    margin-bottom: 3mm;
+    padding-bottom: 2.5mm;
+    border-bottom: 1.2pt solid #000000;
+  }
+
+  .meeting-print-sheet .meeting-kicker {
+    margin: 0 0 1mm;
+    color: #000000 !important;
+    font-size: 7.6pt;
+    font-weight: 700;
+  }
+
+  .meeting-print-sheet .meeting-doc h1 {
+    margin: 0 0 0.8mm;
+    font-size: 18pt;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .meeting-print-sheet .meeting-meta {
+    margin: 0;
+    color: #000000 !important;
+    font-size: 8.4pt;
+  }
+
+  .meeting-print-sheet .meeting-meta-box {
+    flex: 0 0 auto;
+    padding: 1.5mm 2.5mm;
+    border: 0.6pt solid #000000;
+    font-size: 8.4pt;
+    white-space: nowrap;
+  }
+
+  .meeting-print-sheet .meeting-meta-box p {
+    margin: 0;
+  }
+
+  .meeting-print-sheet .meeting-section {
+    margin-top: 3.2mm;
+    break-inside: avoid;
+  }
+
+  .meeting-print-sheet .meeting-section h2 {
+    margin: 0 0 1.8mm;
+    padding-bottom: 0.8mm;
+    border-bottom: 0.8pt solid #000000;
+    font-size: 10.5pt;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    break-after: avoid;
+  }
+
+  .meeting-print-sheet .meeting-articles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2mm;
+  }
+
+  .meeting-print-sheet .meeting-articles li {
+    break-inside: avoid;
+  }
+
+  .meeting-print-sheet .meeting-article-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5mm 1.8mm;
+    margin-bottom: 0.8mm;
+  }
+
+  .meeting-print-sheet .meeting-article-no {
+    display: inline-block;
+    padding: 0.2mm 1.2mm;
+    border: 0.5pt solid #000000;
+    color: #000000 !important;
+    font-size: 7pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .meeting-print-sheet .meeting-article-head strong {
+    font-size: 9.6pt;
+  }
+
+  .meeting-print-sheet .meeting-reason {
+    display: grid;
+    grid-template-columns: 16mm minmax(0, 1fr);
+    gap: 2mm;
+    align-items: start;
+  }
+
+  .meeting-print-sheet .meeting-reason-label {
+    padding-top: 0.3mm;
+    color: #000000 !important;
+    font-size: 7.4pt;
+    font-weight: 700;
+  }
+
+  .meeting-print-sheet .meeting-written {
+    margin: 0;
+    color: #000000 !important;
+    font-size: 8.8pt;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+
+  .meeting-print-sheet .meeting-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 3.6mm;
+    padding-top: 1.6mm;
+  }
+
+  .meeting-print-sheet .meeting-line {
+    display: block;
+    height: 0;
+    border-bottom: 0.5pt solid #555555;
+  }
+
+  .meeting-print-sheet .meeting-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6mm;
+  }
+
+  .meeting-print-sheet .meeting-two-col .meeting-written {
+    font-size: 8.5pt;
+  }
+
+  .meeting-print-sheet .meeting-episode-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1mm 3mm;
+    font-size: 8.2pt;
+  }
+
+  .meeting-print-sheet .meeting-episode-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 1.2mm;
+  }
+
+  .meeting-print-sheet .meeting-episode-list span {
+    color: #000000;
+    font-size: 7.4pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meeting-print-sheet .meeting-foot {
+    margin-top: 3.5mm;
+    padding-top: 1.5mm;
+    border-top: 0.8pt solid #000000;
+    color: #000000 !important;
+    font-size: 7.2pt;
+    line-height: 1.45;
+  }
+
+  .meeting-print-sheet .meeting-foot p {
+    margin: 0 0 0.5mm;
+    color: #000000 !important;
+  }
+}

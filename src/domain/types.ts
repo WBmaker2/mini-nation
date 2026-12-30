@@ -262,6 +262,7 @@ export interface Settings {
   fontSize: "md" | "lg" | "xl";
   theme: "system" | "light" | "dark";
   reduceMotion: boolean;
+  language: "ko" | "en";
 }
 
 export interface RunSummary {

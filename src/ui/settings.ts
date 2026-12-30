@@ -35,6 +35,18 @@ export function renderSettings(app: HTMLElement, options: { flash?: string | nul
 
       <div class="settings-layout">
         <div class="settings-main">
+          <section class="panel settings-section" aria-labelledby="language-title">
+            <h2 id="language-title">언어 / Language</h2>
+            <p class="section-hint">English를 고르면 화면과 콘텐츠를 영어로 보여 줘요. 언어를 바꾸면 화면을 다시 불러와요.</p>
+            <fieldset class="choice-fieldset">
+              <legend class="sr-only">언어 고르기</legend>
+              <div class="choice-grid choice-grid-2">
+                ${radioPill("language", "ko", "한국어", "Korean", settings.language === "ko")}
+                ${radioPill("language", "en", "English", "영어 UI · English", settings.language === "en")}
+              </div>
+            </fieldset>
+          </section>
+
           <section class="panel settings-section" aria-labelledby="font-title">
             <h2 id="font-title">글자 크기</h2>
             <p class="section-hint">기본 크기는 100%예요. 화면이 작게 느껴지면 ‘더 크게’를 골라 보세요.</p>
@@ -111,6 +123,19 @@ export function renderSettings(app: HTMLElement, options: { flash?: string | nul
 }
 
 function bindSettings(app: HTMLElement): void {
+  qsa<HTMLInputElement>(app, 'input[name="language"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+      if (input.value === "ko" || input.value === "en") {
+        const next = input.value;
+        if (next !== store.settings.language) {
+          updateSettings({ language: next });
+          window.location.reload();
+        }
+      }
+    });
+  });
+
   qsa<HTMLInputElement>(app, 'input[name="fontSize"]').forEach((input) => {
     input.addEventListener("change", () => {
       if (!input.checked) return;

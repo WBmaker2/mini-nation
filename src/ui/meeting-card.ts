@@ -52,7 +52,7 @@ export function meetingArticles(draft: Draft, notes: MeetingNotes): MeetingArtic
 }
 
 function referenceAreas(notes: string, minLines = 2): string {
-  if (notes.trim()) return `<p class="meeting-written">${esc(notes)}</p>`;
+  if (notes.trim()) return `<p class="meeting-written" data-i18n-skip>${esc(notes)}</p>`;
   return `<div class="meeting-lines" aria-label="아직 적지 않음">${Array.from({ length: minLines }, () => '<span class="meeting-line"></span>').join("")}</div>`;
 }
 

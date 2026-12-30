@@ -8,6 +8,7 @@ import {
   resetCardTextOverrides,
 } from "../data/cards";
 import { validateCardPack } from "../domain/card-pack";
+import { applyLanguage } from "../i18n";
 import {
   decodeConstitution,
   encodeConstitution,
@@ -183,6 +184,7 @@ export function applySettingsToDocument(): void {
   root.dataset.themeMode = store.settings.theme;
   root.dataset.font = store.settings.fontSize;
   root.dataset.motion = store.settings.reduceMotion ? "reduce" : "auto";
+  applyLanguage(store.settings.language);
 }
 
 export function updateSettings(patch: Partial<Settings>): void {

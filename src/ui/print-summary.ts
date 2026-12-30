@@ -110,7 +110,7 @@ export function renderPrintSummary(state: NationState, report: EndingReport): st
               (entry) => `
                 <li>
                   <p class="print-question">${esc(entry.question)}</p>
-                  <p class="print-answer">${entry.answer ? esc(entry.answer) : '<span class="print-blank">아직 답하지 않음</span>'}</p>
+                  <p class="print-answer"${entry.answer ? " data-i18n-skip" : ""}>${entry.answer ? esc(entry.answer) : '<span class="print-blank">아직 답하지 않음</span>'}</p>
                 </li>`,
             )
             .join("")}

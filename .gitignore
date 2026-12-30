@@ -4,3 +4,5 @@ playwright-report/
 test-results/
 .DS_Store
 *.local
+scripts/.i18n-cache.json
+scripts/.i18n-crawl.json

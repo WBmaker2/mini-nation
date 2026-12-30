@@ -20,7 +20,7 @@
 - **교사용 조항 편집**: 카드 21장의 제목·설명·기대·부담 문구를 JSON 템플릿으로 내려받아 고치고, 같은 검증 규칙(길이·카드 누락·금칙어)으로 검사한 뒤 로컬에 적용합니다. 효과 계수는 바뀌지 않습니다.
 - **인쇄**: 결과 A4 요약(2장 이내, 흑백 대응), 조항 카드 21장(2열×4행, 페이지당 8장, 3페이지), 모둠 회의 기록 카드(1장)
 - **수업 가이드 모달**: 40분 흐름, 토론 질문 6개, 모둠 역할 카드 4개, 교사 메모
-- **설정**: 글자 크기 3단계, 테마(시스템/밝게/어둡게), 모션 줄이기, 교사용 도구 링크, 데이터 전체 삭제(2차 확인)
+- **설정**: 언어(한국어/English), 글자 크기 3단계, 테마(시스템/밝게/어둡게), 모션 줄이기, 교사용 도구 링크, 데이터 전체 삭제(2차 확인)
 - **PWA/오프라인**: 빌드 산출물 전체를 서비스 워커로 미리 캐시, 프로덕션 빌드에 엄격한 CSP 적용
 - **접근성**: 건너뛰기 링크, 실제 `fieldset`/`legend`·`label`·`table`/`caption`/`th scope`, 포커스 이동·가둠, 48px 이상 터치 영역, 320px·200% 확대 대응, `prefers-reduced-motion` 존중
 
@@ -61,6 +61,7 @@ npm run test:e2e     # Playwright E2E 명세 (별도 브라우저 설치 필요)
 ├── scripts/validate-content.mjs
 ├── src/
 │   ├── main.ts
+│   ├── i18n/ (index.ts, en.json — 영어 UI 번역 사전)
 │   ├── app/ (store, router, dialog, toast, clipboard, dom)
 │   ├── domain/ (types, rng, citizens, constitution, simulator, ending, compare, content-check, card-pack)
 │   ├── data/ (cards, citizens, events, scenario-events, scenarios, balance, guide, labels)
@@ -91,6 +92,9 @@ localStorage를 쓸 수 없는 환경에서는 메모리 저장으로 대체합�
 
 ## 배포
 
+- 운영 주소: https://wbmaker2.github.io/mini-nation/
+- `main` 브랜치에 푸시하면 `.github/workflows/deploy.yml`이 콘텐츠 검증·테스트·빌드를 거쳐 GitHub Pages로 자동 배포합니다.
+
 `npm run check` 통과 후 `dist/`를 GitHub Pages 등 HTTPS 정적 호스팅에 올리면 됩니다. 저장소 이름 하위 경로 배포를 위해 Vite `base`는 `./`이며, 프로덕션 `index.html`에는 다음 CSP가 자동 주입됩니다.
 
 ```
@@ -99,8 +103,8 @@ default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; c
 
 ## 구현 범위 메모
 
-- 설계 문서의 **Phase 1~4**를 구현했습니다(시나리오 팩 3종, 확장 조항 5장, 3개 비교 보드, 모둠 회의 기록 카드, 교사용 JSON 편집 포함).
-- **다국어 UI(영어)는 아직 구현하지 않았습니다.** 현재 화면과 콘텐츠는 한국어만 지원합니다.
+- 설계 문서의 **Phase 1~4**를 구현했습니다(시나리오 팩 3종, 확장 조항 5장, 3개 비교 보드, 모둠 회의 기록 카드, 교사용 JSON 편집, 한국어·영어 UI 포함).
+- 영어 UI는 설정의 언어를 English로 바꾸면 적용됩니다. 화면과 콘텐츠를 자동 초벌 번역한 문구가 포함되어 있어 일부 표현이 자연스럽지 않을 수 있으며, 원문은 `src/i18n/en.json`에서 다듬을 수 있습니다. 한국어 화면은 영향받지 않습니다.
 - 교사용 조항 편집은 카드의 **문구만** 바꾸며, 시뮬레이션 효과 계수(`balance.ts`)는 바꾸지 않습니다.
 - 권리 `environment`와 책임 `environment`는 설계 문서의 ID가 같으므로, 카드 조회는 종류(`kind`)를 함께 키로 써서 충돌을 피합니다.
 - 면책: 가상의 나라·시민을 다루는 시민교육 시뮬레이션 · 현실 정치·국가를 평가하지 않습니다.

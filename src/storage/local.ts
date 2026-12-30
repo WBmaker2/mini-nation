@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fontSize: "md",
   theme: "system",
   reduceMotion: false,
+  language: "ko",
 };
 
 const memoryStore = new Map<string, string>();
@@ -279,6 +280,7 @@ export function loadSettings(): Settings {
     fontSize: raw.fontSize === "lg" || raw.fontSize === "xl" ? raw.fontSize : "md",
     theme: raw.theme === "light" || raw.theme === "dark" ? raw.theme : "system",
     reduceMotion: raw.reduceMotion === true,
+    language: raw.language === "en" ? "en" : "ko",
   };
 }
 

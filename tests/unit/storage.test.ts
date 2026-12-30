@@ -105,7 +105,7 @@ describe("저장·복원", () => {
 
   it("설정을 저장·복원하고 잘못된 값은 기본값으로 되돌린다", () => {
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
-    const settings: Settings = { fontSize: "xl", theme: "dark", reduceMotion: true };
+    const settings: Settings = { fontSize: "xl", theme: "dark", reduceMotion: true, language: "ko" };
     saveSettings(settings);
     expect(loadSettings()).toEqual(settings);
     localStorage.setItem(STORAGE_KEYS.settings, '{"fontSize":"giant","theme":"neon","reduceMotion":"yes"}');
@@ -146,7 +146,7 @@ describe("저장·복원", () => {
   it("데이터 전체 삭제는 상태·기록·설정·초안을 모두 지운다", () => {
     saveState(runFullNation(4821, constitution));
     addRun(makeRun(1));
-    saveSettings({ fontSize: "lg", theme: "light", reduceMotion: false });
+    saveSettings({ fontSize: "lg", theme: "light", reduceMotion: false, language: "en" });
     saveDraft({
       seed: 1,
       nationName: "",

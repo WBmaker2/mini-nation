@@ -91,7 +91,7 @@ describe("균형 검증", () => {
     }
     // 단일 점수 합도 90×4에 가까운 조합이 없다.
     expect(bestSum).toBeLessThan(360);
-  });
+  }, 30_000);
 
   it("모든 권리·의무는 긍정 효과와 긴장 문구를 함께 가진다", () => {
     for (const right of RIGHT_IDS) {

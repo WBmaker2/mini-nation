@@ -38,7 +38,7 @@ npm run test:e2e     # Playwright E2E 명세 (별도 브라우저 설치 필요)
 ```
 
 - 요구 환경: Node.js 20.19+ (개발은 Node 24에서 확인)
-- `npm run test:e2e`는 `npx playwright install chromium`으로 브라우저를 설치한 뒤 실행합니다. 이 저장소의 실제 화면 QA는 저장소 규칙에 따라 ego lite 브라우저로 진행했습니다.
+- `npm run test:e2e`는 `npx playwright install chromium`으로 브라우저를 설치한 뒤 실행합니다. `main` 푸시 시 GitHub Actions(`.github/workflows/e2e.yml`)에서 Playwright E2E 9개 명세가 실제 Chromium으로 실행되며, 로컬 화면 QA는 저장소 규칙에 따라 ego lite 브라우저로 진행했습니다.
 
 ## 헌법 코드
 
@@ -93,7 +93,7 @@ localStorage를 쓸 수 없는 환경에서는 메모리 저장으로 대체합�
 ## 배포
 
 - 운영 주소: https://wbmaker2.github.io/mini-nation/
-- `main` 브랜치에 푸시하면 `.github/workflows/deploy.yml`이 콘텐츠 검증·테스트·빌드를 거쳐 GitHub Pages로 자동 배포합니다.
+- `main` 브랜치에 푸시하면 `.github/workflows/deploy.yml`이 콘텐츠 검증·테스트·빌드를 거쳐 GitHub Pages로 자동 배포하고, `.github/workflows/e2e.yml`이 Playwright E2E를 실행합니다.
 
 `npm run check` 통과 후 `dist/`를 GitHub Pages 등 HTTPS 정적 호스팅에 올리면 됩니다. 저장소 이름 하위 경로 배포를 위해 Vite `base`는 `./`이며, 프로덕션 `index.html`에는 다음 CSP가 자동 주입됩니다.
 

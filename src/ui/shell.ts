@@ -10,7 +10,11 @@ export type AppRoute =
   | "cards"
   | "settings"
   | "meeting"
-  | "teacher";
+  | "teacher"
+  | "class-mode"
+  | "worksheet"
+  | "class-charter"
+  | "lesson-kit";
 
 export interface ShellOptions {
   route: AppRoute;

@@ -4,6 +4,7 @@ import {
   BUDGET_SHORT_LABELS,
   DECISION_LABELS,
   METRIC_LABELS,
+  NEED_LABELS,
 } from "../data/labels";
 import { createCitizens, citizenProfileMap } from "./citizens";
 import { encodeConstitution } from "./constitution";
@@ -18,7 +19,7 @@ import type {
   NationState,
   ThreeWayBoard,
 } from "./types";
-import { BUDGET_KEYS, METRIC_KEYS } from "./types";
+import { BUDGET_KEYS, METRIC_KEYS, NEED_KEYS } from "./types";
 
 function compareIndicators(a: NationState, b: NationState): CompareIndicatorRow[] {
   return METRIC_KEYS.map((key) => {
@@ -258,6 +259,23 @@ export function compareThreeNations(a: NationState, b: NationState, c: NationSta
     { slot: "제5조 · 책임", read: (state) => getDutyTitle(state.constitution.duty) },
   ];
   const states = [a, b, c];
+  const needAverage = (state: NationState, need: (typeof NEED_KEYS)[number]): number => {
+    const profiles = citizenProfileMap(createCitizens(state.seed));
+    const active = state.citizens.filter((citizen) => profiles[citizen.id]?.needs.includes(need));
+    const list = active.length > 0 ? active : state.citizens;
+    return Math.round(list.reduce((sum, citizen) => sum + citizen.needs[need], 0) / list.length);
+  };
+  const commonGaps = NEED_KEYS.map((key) => {
+    const values = states.map((state) => needAverage(state, key));
+    return {
+      key,
+      label: NEED_LABELS[key],
+      values,
+      average: Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10,
+    };
+  })
+    .sort((x, y) => x.average - y.average || x.label.localeCompare(y.label, "ko"))
+    .slice(0, 2);
   return {
     scenarioSame: a.scenario === b.scenario && b.scenario === c.scenario,
     seedSame: a.seed === b.seed && b.seed === c.seed,
@@ -270,6 +288,7 @@ export function compareThreeNations(a: NationState, b: NationState, c: NationSta
       slot,
       values: toSlotValues(states, read),
     })),
+    commonGaps,
   };
 }
 

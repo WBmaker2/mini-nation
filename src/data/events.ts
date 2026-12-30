@@ -246,6 +246,10 @@ function scenarioEventBelongsTo(id: string, scenario: ScenarioId): boolean {
   if (scenario === "rebuild") return id.startsWith("rb");
   if (scenario === "newtech") return id.startsWith("nt");
   if (scenario === "growth") return id.startsWith("gr");
+  if (scenario === "digitalcivic") return id.startsWith("dc");
+  if (scenario === "water") return id.startsWith("wt");
+  if (scenario === "care") return id.startsWith("cr");
+  if (scenario === "redev") return id.startsWith("rd");
   return false;
 }
 

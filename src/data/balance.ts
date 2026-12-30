@@ -1,3 +1,5 @@
+export const BALANCE_VERSION = "1.0.0";
+
 import type { BalanceTable } from "../domain/types";
 
 /**

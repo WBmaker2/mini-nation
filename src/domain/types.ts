@@ -44,7 +44,7 @@ export type EpisodeIndex = 1 | 2 | 3 | 4 | 5 | 6;
 export type DecisionContext = "routine" | "urgent" | "minority" | "expert";
 export type ProcessKind = "fast" | "deliberate" | "lottery" | "delegated";
 
-export const SCENARIO_IDS = ["base", "rebuild", "newtech", "growth"] as const;
+export const SCENARIO_IDS = ["base", "rebuild", "newtech", "growth", "digitalcivic", "water", "care", "redev"] as const;
 export type ScenarioId = (typeof SCENARIO_IDS)[number];
 
 export const PACK_IDS = ["digital", "nature", "future", "delegation"] as const;
@@ -115,9 +115,17 @@ export interface EpisodeResult {
   budgetFit: number;
   context: DecisionContext;
   matchedRights: RightId[];
+  breakdown?: NeedBreakdownRow[];
   explanations: string[];
   reactions: { citizenId: CitizenId; text: string }[];
   sceneLine: string;
+}
+
+export interface EpisodeNote {
+  episode: EpisodeIndex;
+  satisfied: string;
+  uneasy: string;
+  note: string;
 }
 
 export interface NationState {
@@ -132,6 +140,7 @@ export interface NationState {
   episodeIndex: EpisodeIndex;
   results: EpisodeResult[];
   finalReflection: { q: string; a: string }[];
+  episodeNotes?: EpisodeNote[];
   completed: boolean;
   version: 1;
   runId?: string;
@@ -319,4 +328,36 @@ export interface ThreeWayBoard {
   seedSame: boolean;
   indicatorRows: { key: MetricKey; label: string; values: number[] }[];
   clauseRows: { slot: string; values: string[] }[];
+  commonGaps: { key: NeedKey; label: string; values: number[]; average: number }[];
+}
+
+export interface ClassCharter {
+  className: string;
+  right1: string;
+  right2: string;
+  decision: string;
+  budgetLesson: number;
+  budgetPlay: number;
+  budgetCare: number;
+  duty: string;
+  promise: string;
+}
+
+export interface LessonProgress {
+  currentStep: number;
+  done: number[];
+  roles: [string, string, string, string];
+  elapsed: number;
+  running: boolean;
+  startedAt: number | null;
+}
+
+export interface NeedBreakdownRow {
+  need: NeedKey;
+  event: number;
+  budget: number;
+  rights: number;
+  duty: number;
+  decision: number;
+  total: number;
 }

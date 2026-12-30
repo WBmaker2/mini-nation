@@ -287,3 +287,31 @@ describe("Phase 4: 시나리오 팩·대표자 위임", () => {
     expect(Math.min(...scores)).toBeLessThanOrEqual(60);
   });
 });
+
+describe("기여도 분해", () => {
+  it("필요 변화를 사건 압력·예산·권리·의무·의사결정 기여도로 나누고 합이 총 변화와 맞는다", () => {
+    const seed = Array.from({ length: 200 }, (_, index) => index).find(
+      (candidate) => pickEvent(candidate, 2).id === "e2-rain",
+    ) as number;
+    const event = pickEvent(seed, 2);
+    const state = createNation(seed, {
+      ...constitution,
+      budget: { living: 4, educationCulture: 4, safetyEnvironment: 4 },
+    });
+    const result = simulateEpisode(state, event);
+    expect(result.breakdown).toBeDefined();
+    expect(result.breakdown!.length).toBe(18);
+    for (const row of result.breakdown!) {
+      const sum = row.event + row.budget + row.rights + row.duty + row.decision;
+      expect(Math.abs(sum - row.total), `${row.need} 합계`).toBeLessThanOrEqual(1);
+    }
+    // 부정적인 사건 압력에서 예산 몫은 완화 요인이므로 +(플러스)로 나타난다.
+    const safety = result.breakdown!.filter((row) => row.need === "safety");
+    expect(safety.length).toBeGreaterThan(0);
+    expect(safety.every((row) => row.event < 0 && row.budget > 0)).toBe(true);
+    // 다른 기여 요소가 모두 0이면 총 변화는 반올림한 합과 같다.
+    const totalSum = safety.reduce((sum, row) => sum + row.event + row.budget + row.rights + row.duty + row.decision, 0);
+    const totalActual = safety.reduce((sum, row) => sum + row.total, 0);
+    expect(Math.abs(totalSum - totalActual)).toBeLessThanOrEqual(safety.length);
+  });
+});

@@ -128,7 +128,7 @@ console.log("simulating ending/compare corpus...");
 const endings = [];
 const compareStates = [];
 let runCount = 0;
-for (const scenario of ["base", "rebuild", "newtech", "growth"]) {
+for (const scenario of SCENARIO_IDS) {
   for (const decision of DECISION_IDS) {
     for (const rights of [["expression", "education"], ["connection", "future"], ["nature", "help"], ["rest", "privacy"], ["culture", "environment"], ["health", "forget"]]) {
       for (const duty of DUTY_IDS) {

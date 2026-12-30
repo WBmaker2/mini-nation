@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Validate content
         run: npm run validate:content
+      - name: Check balance report
+        run: npm run report:balance
       - name: Run unit tests
         run: npm test
       - name: Build

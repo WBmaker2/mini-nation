@@ -30,7 +30,7 @@ export default defineConfig({
   plugins: [
     productionCsp(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {
         name: "마이크로 국가 헌법 놀이터",

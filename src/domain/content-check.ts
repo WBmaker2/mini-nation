@@ -118,10 +118,10 @@ export function validateContent(): string[] {
 
   // ── 이벤트: 기본 18개 + 시나리오 팩 54개 = 72개 ──────────────
   if (EVENTS.length !== 18) errors.push(`기본 이벤트는 18개여야 해요(현재 ${EVENTS.length}).`);
-  if (SCENARIO_PACK_EVENTS.length !== 54) {
-    errors.push(`시나리오 팩 이벤트는 54개여야 해요(현재 ${SCENARIO_PACK_EVENTS.length}).`);
+  if (SCENARIO_PACK_EVENTS.length !== 126) {
+    errors.push(`시나리오 팩 이벤트는 126개여야 해요(현재 ${SCENARIO_PACK_EVENTS.length}).`);
   }
-  if (ALL_EVENTS.length !== 72) errors.push(`전체 이벤트는 72개여야 해요(현재 ${ALL_EVENTS.length}).`);
+  if (ALL_EVENTS.length !== 144) errors.push(`전체 이벤트는 144개여야 해요(현재 ${ALL_EVENTS.length}).`);
   if (SCENARIOS.length !== SCENARIO_IDS.length) errors.push("시나리오 메타데이터 수가 맞지 않아요.");
   for (const scenario of SCENARIO_IDS) {
     if (!SCENARIOS.some((entry) => entry.id === scenario)) errors.push(`시나리오 메타데이터 누락: ${scenario}`);

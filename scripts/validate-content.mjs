@@ -21,7 +21,7 @@ try {
     for (const error of errors) console.error(` - ${error}`);
     process.exitCode = 1;
   } else {
-    console.log("콘텐츠 검증 통과: 조항 카드 21장(기본 16+확장 5) · 이벤트 72개(기본 18+시나리오 54) · 시나리오 4개 · 시민 6명 · 계수표");
+    console.log("콘텐츠 검증 통과: 조항 카드 21장(기본 16+확장 5) · 이벤트 144개(기본 18+시나리오 126) · 시나리오 8개 · 시민 6명 · 계수표");
   }
 } finally {
   await server.close();

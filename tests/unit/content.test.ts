@@ -28,7 +28,7 @@ describe("콘텐츠 검증", () => {
     expect(validateContent()).toEqual([]);
   });
 
-  it("기본 카드 16장 + 확장 카드 5장, 이벤트 72개, 시나리오 4개, 시민 6명이 있다", () => {
+  it("기본 카드 16장 + 확장 카드 5장, 이벤트 144개, 시나리오 8개, 시민 6명이 있다", () => {
     expect(ALL_CARDS).toHaveLength(16);
     expect(RIGHT_CARDS).toHaveLength(8);
     expect(DECISION_CARDS).toHaveLength(3);
@@ -40,9 +40,9 @@ describe("콘텐츠 검증", () => {
     expect(ALL_DUTY_CARDS).toHaveLength(5);
     expect(FULL_CARDS).toHaveLength(21);
     expect(EVENTS).toHaveLength(18);
-    expect(SCENARIO_PACK_EVENTS).toHaveLength(54);
-    expect(ALL_EVENTS).toHaveLength(72);
-    expect(SCENARIOS).toHaveLength(4);
+    expect(SCENARIO_PACK_EVENTS).toHaveLength(126);
+    expect(ALL_EVENTS).toHaveLength(144);
+    expect(SCENARIOS).toHaveLength(8);
     expect(CITIZEN_ARCHETYPES).toHaveLength(6);
     for (const episode of [1, 2, 3, 4, 5, 6] as const) {
       expect(EVENTS_BY_EPISODE[episode]).toHaveLength(3);

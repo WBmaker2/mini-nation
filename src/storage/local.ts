@@ -11,7 +11,10 @@ import {
 import type {
   BudgetKey,
   CardPackFile,
+  ClassCharter,
   Draft,
+  EpisodeNote,
+  LessonProgress,
   MeetingNotes,
   MetricMap,
   NationState,
@@ -26,6 +29,8 @@ export const STORAGE_KEYS = {
   draft: "mini-nation:v1:draft",
   customCards: "mini-nation:v1:custom-cards",
   meeting: "mini-nation:v1:meeting",
+  classCharter: "mini-nation:v1:class-charter",
+  lesson: "mini-nation:v1:lesson",
 } as const;
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -238,6 +243,24 @@ export function loadState(): NationState | null {
     .filter((entry) => isRecord(entry) && typeof entry.q === "string")
     .slice(0, 3)
     .map((entry) => ({ q: cleanSingleLine(entry.q, 100), a: cleanSingleLine(entry.a, 100) }));
+  const rawNotes = Array.isArray(raw.episodeNotes) ? raw.episodeNotes : [];
+  state.episodeNotes = rawNotes
+    .filter(
+      (entry): entry is EpisodeNote =>
+        isRecord(entry) &&
+        typeof entry.episode === "number" &&
+        [1, 2, 3, 4, 5, 6].includes(entry.episode) &&
+        typeof entry.satisfied === "string" &&
+        typeof entry.uneasy === "string" &&
+        typeof entry.note === "string",
+    )
+    .slice(0, 6)
+    .map((entry) => ({
+      episode: entry.episode,
+      satisfied: cleanSingleLine(entry.satisfied, 30),
+      uneasy: cleanSingleLine(entry.uneasy, 30),
+      note: cleanSingleLine(entry.note, 140),
+    }));
   return state;
 }
 
@@ -385,4 +408,128 @@ export function saveCustomCardPack(pack: CardPackFile): void {
 
 export function clearCustomCardPack(): void {
   removeRaw(STORAGE_KEYS.customCards);
+}
+
+
+export const DEFAULT_CLASS_CHARTER: ClassCharter = {
+  className: "",
+  right1: "",
+  right2: "",
+  decision: "",
+  budgetLesson: 4,
+  budgetPlay: 4,
+  budgetCare: 4,
+  duty: "",
+  promise: "",
+};
+
+export function loadClassCharter(): ClassCharter {
+  const raw = readJson(STORAGE_KEYS.classCharter);
+  if (!isRecord(raw)) return { ...DEFAULT_CLASS_CHARTER };
+  const num = (value: unknown, fallback: number): number =>
+    typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 12 ? value : fallback;
+  return {
+    className: cleanSingleLine(raw.className, 24),
+    right1: cleanSingleLine(raw.right1, 80),
+    right2: cleanSingleLine(raw.right2, 80),
+    decision: cleanSingleLine(raw.decision, 80),
+    budgetLesson: num(raw.budgetLesson, 4),
+    budgetPlay: num(raw.budgetPlay, 4),
+    budgetCare: num(raw.budgetCare, 4),
+    duty: cleanSingleLine(raw.duty, 80),
+    promise: cleanSingleLine(raw.promise, 160),
+  };
+}
+
+export function saveClassCharter(charter: ClassCharter): void {
+  writeRaw(STORAGE_KEYS.classCharter, JSON.stringify(charter));
+}
+
+export const DEFAULT_LESSON_PROGRESS: LessonProgress = {
+  currentStep: 0,
+  done: [],
+  roles: ["", "", "", ""],
+  elapsed: 0,
+  running: false,
+  startedAt: null,
+};
+
+export function loadLessonProgress(): LessonProgress {
+  const raw = readJson(STORAGE_KEYS.lesson);
+  if (!isRecord(raw)) {
+    return { ...DEFAULT_LESSON_PROGRESS, done: [], roles: ["", "", "", ""] };
+  }
+  const done = Array.isArray(raw.done)
+    ? [...new Set(raw.done.filter((value): value is number => typeof value === "number" && value >= 0 && value <= 3))].sort((a, b) => a - b)
+    : [];
+  const rolesRaw = Array.isArray(raw.roles) ? raw.roles : [];
+  const roles = [0, 1, 2, 3].map((index) =>
+    cleanSingleLine(rolesRaw[index], 24),
+  ) as LessonProgress["roles"];
+  const elapsed =
+    typeof raw.elapsed === "number" && Number.isFinite(raw.elapsed) && raw.elapsed >= 0
+      ? Math.min(raw.elapsed, 40 * 60)
+      : 0;
+  return {
+    currentStep:
+      typeof raw.currentStep === "number" && [0, 1, 2, 3].includes(raw.currentStep)
+        ? raw.currentStep
+        : 0,
+    done,
+    roles,
+    elapsed,
+    running: raw.running === true,
+    startedAt: typeof raw.startedAt === "number" ? raw.startedAt : null,
+  };
+}
+
+export function saveLessonProgress(progress: LessonProgress): void {
+  writeRaw(STORAGE_KEYS.lesson, JSON.stringify(progress));
+}
+
+export interface BackupBundle {
+  format: "mini-nation-backup";
+  version: 1;
+  exportedAt: string;
+  data: Partial<Record<keyof typeof STORAGE_KEYS, unknown>>;
+}
+
+/** 로컬 저장 데이터 전체를 JSON 백업 번들로 만든다. */
+export function exportBackupBundle(): BackupBundle {
+  const data: BackupBundle["data"] = {};
+  for (const key of Object.keys(STORAGE_KEYS) as (keyof typeof STORAGE_KEYS)[]) {
+    const value = readJson(STORAGE_KEYS[key]);
+    if (value !== null) data[key] = value;
+  }
+  return {
+    format: "mini-nation-backup",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    data,
+  };
+}
+
+/** 백업 번들을 가져온다. 알려진 저장 키만 기록하고, 내용 검증은 각 로더가 다시 한다. */
+export function importBackupBundle(
+  raw: unknown,
+): { ok: boolean; imported: string[]; error?: string } {
+  if (!isRecord(raw) || raw.format !== "mini-nation-backup" || raw.version !== 1) {
+    return { ok: false, imported: [], error: "백업 파일 형식이 올바르지 않아요." };
+  }
+  if (!isRecord(raw.data)) {
+    return { ok: false, imported: [], error: "백업 데이터가 비어 있어요." };
+  }
+  const imported: string[] = [];
+  const known = Object.keys(STORAGE_KEYS) as (keyof typeof STORAGE_KEYS)[];
+  for (const key of known) {
+    if (!(key in raw.data)) continue;
+    const value = (raw.data as Record<string, unknown>)[key];
+    if (value === undefined) continue;
+    writeRaw(STORAGE_KEYS[key], JSON.stringify(value));
+    imported.push(key);
+  }
+  if (imported.length === 0) {
+    return { ok: false, imported: [], error: "가져올 데이터가 없어요." };
+  }
+  return { ok: true, imported };
 }

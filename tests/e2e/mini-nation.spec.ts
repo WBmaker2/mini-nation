@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const MINE = "#n=1.4821.expression.education.majority.4-6-2.neighbor";
@@ -374,5 +375,139 @@ test.describe("마이크로 국가 헌법 놀이터", () => {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
     ).toBe(true);
+  });
+});
+
+
+test.describe("개선 단계: 수업 도구·접근성·영어", () => {
+  test("수업 진행 모드: 타이머·단계 체크·역할 이름이 로컬에 저장된다", async ({ page }) => {
+    await page.goto("/#/class-mode");
+    await expect(page.locator("h1")).toHaveText("수업 진행 모드");
+    await expect(page.locator("#timer-display")).toHaveText("00:00");
+    await page.locator("#timer-toggle").click();
+    await expect(page.locator("#timer-toggle")).toHaveText("일시정지");
+    await expect(page.locator("#timer-display")).not.toHaveText("00:00", { timeout: 4000 });
+    await page.locator("#timer-toggle").click();
+    await expect(page.locator("#timer-toggle")).toHaveText("타이머 시작");
+
+    await page.locator("#lesson-done-0").check();
+    await expect(page.locator("#lesson-done-0")).toBeChecked();
+    await page.locator("#lesson-role-0").fill("하람");
+    await page.reload();
+    await expect(page.locator("h1")).toHaveText("수업 진행 모드");
+    await expect(page.locator("#lesson-done-0")).toBeChecked();
+    await expect(page.locator("#lesson-role-0")).toHaveValue("하람");
+    await expect(page.locator("#timer-display")).not.toHaveText("00:00");
+  });
+
+  test("에피소드 메모·비교 워크시트·우리 반 헌법·수업안 인쇄", async ({ page }) => {
+    await page.goto("/#n=2.4821.future.connection.delegation.4-4-4.tax.rebuild");
+    await expect(page.locator(".episode-top .kicker")).toContainText("에피소드 1 / 6");
+    await page.locator('[data-episode-note="satisfied"]').fill("하람");
+    await page.locator('[data-episode-note="uneasy"]').fill("나루");
+    await page.locator('[data-episode-note="note"]').fill("질문이 좋았어요.");
+    await finishAllEpisodes(page);
+    await expect(page.locator("#result-notes-title")).toHaveText("에피소드별 모둠 메모");
+    await expect(page.locator(".notes-table")).toContainText("질문이 좋았어요.");
+
+    await page.locator("#go-compare").click();
+    await expect(page).toHaveURL(/#\/compare$/);
+    await page.locator("#compare-code").fill("#n=2.4821.connection.nature.majority.6-3-3.neighbor.rebuild");
+    await page.locator("#compare-submit").click();
+    await expect(page.locator(".compare-banner")).toContainText("같은 시드 4821로 비교했어요");
+    await page.locator("#compare-code-third").fill("#n=2.4821.forget.future.lottery.6-3-3.tax.rebuild");
+    await page.locator("#compare-third-submit").click();
+    await expect(page.locator(".three-way-board")).toBeVisible();
+    await expect(page.locator(".three-way-gaps")).toContainText("세 헌법 평균");
+
+    await page.locator('a[href="#/worksheet"]').first().click();
+    await expect(page).toHaveURL(/#\/worksheet$/);
+    await expect(page.locator("h1")).toHaveText("모둠 비교 워크시트");
+    await expect(page.locator(".worksheet-preview .worksheet-table")).toHaveCount(4);
+    await expect(page.locator(".worksheet-preview .worksheet-questions li")).toHaveCount(4);
+    await expect(page.locator(".worksheet-preview .worksheet-citizen-table tbody tr")).toHaveCount(6);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".print-sheet .worksheet-doc")).toBeVisible();
+    await expect(page.locator(".screen-only")).toBeHidden();
+    await page.emulateMedia({ media: "screen" });
+
+    await page.goto("/#/class-charter");
+    await expect(page.locator("h1")).toHaveText("우리 반 헌법 활동지");
+    await page.locator("#charter-class").fill("6학년 3반");
+    await page.locator("#charter-right1").fill("누구나 의견을 말해요");
+    await page.locator("#charter-decision").fill("숙의 합의");
+    await page.locator("#charter-duty").fill("끝까지 들어요");
+    await page.locator("#charter-promise").fill("매일 아침 인사해요");
+    await expect(page.locator("#charter-preview")).toContainText("6학년 3반 헌법");
+    await page.locator("#charter-budgetLesson").fill("12");
+    await expect(page.locator("#print-charter")).toBeDisabled();
+    await expect(page.locator("#charter-total-status")).toContainText("12칸에 맞춰");
+    await page.locator("#charter-budgetLesson").fill("4");
+    await page.locator("#charter-budgetLesson").blur();
+    await expect(page.locator("#print-charter")).toBeEnabled();
+    await expect(page.locator("#charter-preview .charter-budget-total")).toContainText("12/12");
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".charter-print-sheet .charter-doc")).toContainText("숙의 합의");
+    await page.emulateMedia({ media: "screen" });
+
+    await page.goto("/#/lesson-kit");
+    await expect(page.locator("h1")).toHaveText("수업안·평가 루브릭");
+    await expect(page.locator(".lesson-kit-preview .kit-rubric tbody tr")).toHaveCount(4);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".lesson-kit-print-sheet .lesson-kit-doc")).toBeVisible();
+    await page.emulateMedia({ media: "screen" });
+
+    await page.goto("/#/settings");
+    await expect(page.locator("#export-backup")).toBeVisible();
+    await expect(page.locator("#import-backup")).toBeVisible();
+  });
+
+  test("영어 모드: 설정에서 English를 고르면 홈·에피소드·새 도구가 영어로 표시된다", async ({ page }) => {
+    await page.goto("/#/settings");
+    await page.locator('label[for="language-en"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en", { timeout: 15000 });
+    await expect(page.locator("h1")).toHaveText("Settings", { timeout: 15000 });
+    await page.locator('a[href="#/home"]').first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".hero-lead")).toContainText("Build a constitution", { timeout: 15000 });
+    await expect(page.locator("#start-building")).toContainText("Create a new nation");
+
+    await page.goto("/#n=2.4821.future.connection.delegation.4-4-4.tax.rebuild");
+    await expect(page.locator("#main-content h1")).toHaveText("First Citizens’ Meeting — Shared Kitchen", { timeout: 15000 });
+    await expect(page.locator(".explanation-list li").first()).toContainText("Process satisfaction");
+    await expect(page.locator(".explanation-list li").first()).not.toContainText("시민 투표");
+    await expect(page.locator("#episode-note-title")).toHaveText("Who was satisfied and who was uneasy?");
+
+    await page.goto("/#/class-mode");
+    await expect(page.locator("#main-content h1")).toHaveText("Class mode");
+    await expect(page.locator("#timer-toggle")).toContainText("Start timer");
+    await page.goto("/#/class-charter");
+    await expect(page.locator("#main-content h1")).toHaveText("Our class constitution");
+    await expect(page.locator(".charter-title")).toContainText("Our class Constitution");
+  });
+
+  test("자동 접근성 검사: 홈·헌법 빌더·설정에서 심각·치명 위반이 없다", async ({ page }) => {
+    const seriousViolations = async () => {
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      return results.violations
+        .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+        .map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          targets: violation.nodes.slice(0, 4).map((node) => node.target.join(" ")),
+        }));
+    };
+    for (const [route, ready] of [
+      ["/#/home", ".home-hero"],
+      ["/#/builder", "#start-nation"],
+      ["/#/settings", "#delete-all-data"],
+    ] as const) {
+      await page.goto(route);
+      await expect(page.locator(ready)).toBeVisible();
+      expect(await seriousViolations(), route).toEqual([]);
+    }
   });
 });

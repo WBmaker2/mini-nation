@@ -22,6 +22,7 @@ import type {
   MetricMap,
   NationEvent,
   NationState,
+  NeedBreakdownRow,
   NeedKey,
   NeedMap,
   ProcessKind,
@@ -338,19 +339,25 @@ export function simulateEpisode(state: NationState, event: NationEvent): Episode
   // 사건이 직접 건드리는 권리를 우선해 설명한다(권리 선택 순서가 설명을 좌우하지 않게).
   const matchedRights = event.themes.filter((right) => rights.includes(right));
 
+  const breakdown: NeedBreakdownRow[] = [];
+  const round1 = (value: number) => Math.round(value * 10) / 10;
   const afterCitizens: CitizenState[] = state.citizens.map((citizenState) => {
     const profile = profiles[citizenState.id];
     const needs: NeedMap = { ...citizenState.needs };
 
     for (const need of profile.needs) {
       const weight = event.weight[need] ?? 0;
-      const pressure =
-        weight >= 0
-          ? weight * (constants.positiveFloor + constants.positiveWeight * budgetFit)
-          : weight * (constants.negativeFloor - constants.negativeWeight * budgetFit);
       const sensitivity = profile.sensitivities[need] ?? 1;
-      let delta = pressure * sensitivity;
+      // 사건 압력을 "예산이 전혀 없을 때의 압력"과 "예산이 완화/증폭한 몫"으로 나눈다.
+      const eventPressure = weight >= 0 ? weight * constants.positiveFloor : weight * constants.negativeFloor;
+      const budgetPressure =
+        weight >= 0
+          ? weight * constants.positiveWeight * budgetFit
+          : weight * -constants.negativeWeight * budgetFit;
+      const eventPart = eventPressure * sensitivity;
+      const budgetPart = budgetPressure * sensitivity;
 
+      let rightsPart = 0;
       for (const right of rights) {
         let effect = BALANCE.rightNeedEffects[right][need] ?? 0;
         if (effect !== 0) {
@@ -358,11 +365,11 @@ export function simulateEpisode(state: NationState, event: NationEvent): Episode
             effect *= constants.themeRightMultiplier;
           }
           effect *= rightFactors.get(right) ?? 1;
-          delta += effect;
+          rightsPart += effect;
         }
         // 환경을 지킬 권리의 생계 부담은 생활 예산이 클수록 줄어든다.
         if (right === "environment" && need === "livelihood") {
-          delta -=
+          rightsPart -=
             BALANCE.rightTensions.environmentRightLivingCost *
             (1 - livingShare * BALANCE.rightTensions.environmentRightRelief);
         }
@@ -372,23 +379,31 @@ export function simulateEpisode(state: NationState, event: NationEvent): Episode
           event.context === "minority" &&
           need === "safety"
         ) {
-          delta -= BALANCE.rightTensions.expressionMinoritySafetyCost;
+          rightsPart -= BALANCE.rightTensions.expressionMinoritySafetyCost;
         }
       }
 
-      let dutyEffect = BALANCE.dutyNeedEffects[duty][need] ?? 0;
-      if (dutyEffect < 0 && duty === "tax") {
-        dutyEffect *= 1 - BALANCE.dutyTaxRelief.factor * budgetShareSum(budget, BALANCE.dutyTaxRelief.keys);
+      let dutyPart = BALANCE.dutyNeedEffects[duty][need] ?? 0;
+      if (dutyPart < 0 && duty === "tax") {
+        dutyPart *= 1 - BALANCE.dutyTaxRelief.factor * budgetShareSum(budget, BALANCE.dutyTaxRelief.keys);
       }
-      delta += dutyEffect;
+      const decisionPart = BALANCE.decisionNeedBias[event.context][decision][need] ?? 0;
 
-      delta += BALANCE.decisionNeedBias[event.context][decision][need] ?? 0;
-
+      const delta = eventPart + budgetPart + rightsPart + dutyPart + decisionPart;
       const rounded = Math.max(
         -constants.needDeltaLimit,
         Math.min(constants.needDeltaLimit, Math.round(delta)),
       );
       needs[need] = Math.min(100, Math.max(0, Math.round(citizenState.needs[need] + rounded)));
+      breakdown.push({
+        need,
+        event: round1(eventPart),
+        budget: round1(budgetPart),
+        rights: round1(rightsPart),
+        duty: round1(dutyPart),
+        decision: round1(decisionPart),
+        total: rounded,
+      });
     }
 
     return { id: citizenState.id, needs };
@@ -422,6 +437,7 @@ export function simulateEpisode(state: NationState, event: NationEvent): Episode
     budgetFit,
     context: event.context,
     matchedRights,
+    breakdown,
     explanations,
     reactions,
     sceneLine,
@@ -538,6 +554,7 @@ export function createNation(
     episodeIndex: 1,
     results: [],
     finalReflection: [],
+    episodeNotes: [],
     completed: false,
     version: 1,
   };

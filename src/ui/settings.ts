@@ -3,6 +3,8 @@ import { esc, qs, qsa } from "../app/dom";
 import { navigate } from "../app/router";
 import { deleteAllUserData, store, updateSettings } from "../app/store";
 import { showToast } from "../app/toast";
+import { L } from "../i18n";
+import { exportBackupBundle, importBackupBundle } from "../storage/local";
 import { DISCLAIMER_TEXT } from "./print-summary";
 import { renderShell } from "./shell";
 
@@ -86,9 +88,23 @@ export function renderSettings(app: HTMLElement, options: { flash?: string | nul
             <h2 id="teacher-tools-title">교사용 도구</h2>
             <p class="section-hint">조항 카드 문구를 우리 반 수업 말로 고치거나, 모둠 회의 기록 카드를 인쇄해요. 모든 편집은 이 기기에만 저장돼요.</p>
             <div class="settings-tool-links">
-              <a class="btn btn-secondary" href="#/teacher">교사용 조항 편집</a>
-              <a class="btn btn-secondary" href="#/meeting-card">모둠 회의 기록 카드</a>
+              <a class="btn btn-secondary" href="#/teacher">${L("교사용 조항 편집", "Teacher clause editor")}</a>
+              <a class="btn btn-secondary" href="#/class-mode">${L("수업 진행 모드", "Class mode")}</a>
+              <a class="btn btn-secondary" href="#/worksheet">${L("모둠 비교 워크시트", "Comparison worksheet")}</a>
+              <a class="btn btn-secondary" href="#/class-charter">${L("우리 반 헌법 활동지", "Class charter")}</a>
+              <a class="btn btn-secondary" href="#/lesson-kit">${L("수업안·평가 루브릭", "Lesson plan & rubric")}</a>
+              <a class="btn btn-secondary" href="#/meeting-card">${L("모둠 회의 기록 카드", "Meeting record card")}</a>
             </div>
+          </section>
+
+          <section class="panel settings-section" aria-labelledby="backup-title">
+            <h2 id="backup-title">${L("데이터 백업·복원", "Back up & restore data")}</h2>
+            <p class="section-hint">${L("이 기기에 저장된 진행 상태·완료 기록·설정·초안·회의 메모·우리 반 헌법·교사용 편집을 JSON 파일 하나로 내보내거나 다시 가져와요. 가져오면 화면을 다시 불러와요.", "Export or restore the nation in progress, completed records, settings, draft, meeting notes, class charter, and teacher edits as one JSON file. Importing reloads the page.")}</p>
+            <div class="settings-tool-links">
+              <button type="button" class="btn btn-secondary" id="export-backup">${L("백업 파일 내려받기", "Download backup")}</button>
+              <input id="import-backup" class="input teacher-file" type="file" accept="application/json,.json" aria-label="${L("백업 파일 가져오기", "Import backup file")}" />
+            </div>
+            <p class="field-help" id="backup-status" role="status" aria-live="polite"></p>
           </section>
 
           <section class="panel settings-section settings-danger" aria-labelledby="data-title">
@@ -169,6 +185,52 @@ function bindSettings(app: HTMLElement): void {
     const refocus = app.querySelector<HTMLInputElement>("#reduce-motion");
     refocus?.focus();
     showToast(input.checked ? "모션 줄이기를 켰어요." : "모션 줄이기를 껐어요.", "success");
+  });
+
+  const backupStatus = qs<HTMLElement>(app, "#backup-status");
+  qs<HTMLButtonElement>(app, "#export-backup").addEventListener("click", () => {
+    try {
+      const bundle = exportBackupBundle();
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `mini-nation-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      backupStatus.textContent = L("백업 파일을 내려받았어요.", "Backup file downloaded.");
+      showToast(L("백업 파일을 내려받았어요.", "Backup file downloaded."), "success");
+    } catch {
+      backupStatus.textContent = L("백업 파일을 만들지 못했어요.", "Could not create the backup file.");
+      showToast(L("백업 파일을 만들지 못했어요.", "Could not create the backup file."), "error");
+    }
+  });
+
+  const importInput = qs<HTMLInputElement>(app, "#import-backup");
+  importInput.addEventListener("change", () => {
+    void (async () => {
+      const file = importInput.files?.[0];
+      if (!file) return;
+      try {
+        const parsed: unknown = JSON.parse(await file.text());
+        const result = importBackupBundle(parsed);
+        if (!result.ok) {
+          backupStatus.textContent = result.error ?? L("백업 파일을 가져오지 못했어요.", "Could not import the backup.");
+          showToast(backupStatus.textContent, "error");
+          importInput.value = "";
+          return;
+        }
+        backupStatus.textContent = L("백업을 가져왔어요. 화면을 다시 불러옵니다.", "Backup imported. Reloading the page.");
+        showToast(L("백업을 가져왔어요. 화면을 다시 불러옵니다.", "Backup imported. Reloading the page."), "success");
+        window.setTimeout(() => window.location.reload(), 600);
+      } catch {
+        backupStatus.textContent = L("백업 파일을 읽지 못했어요. JSON 파일인지 확인해 주세요.", "Could not read the backup file. Please check that it is a JSON file.");
+        showToast(backupStatus.textContent, "error");
+        importInput.value = "";
+      }
+    })();
   });
 
   qs<HTMLButtonElement>(app, "#delete-all-data").addEventListener("click", () => {

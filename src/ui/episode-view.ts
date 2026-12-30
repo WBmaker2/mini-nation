@@ -1,7 +1,8 @@
-import { esc, qs } from "../app/dom";
+import { esc, qs, qsa } from "../app/dom";
 import { navigate } from "../app/router";
-import { getOrPlayCurrentEpisode, goToNextEpisode, store } from "../app/store";
-import { BUDGET_LABELS, CONTEXT_LABELS, EPISODE_META, EPISODE_NUMBERS, episodeTheme } from "../data/labels";
+import { getOrPlayCurrentEpisode, goToNextEpisode, setEpisodeNote, store } from "../app/store";
+import { BUDGET_LABELS, CONTEXT_LABELS, EPISODE_META, EPISODE_NUMBERS, NEED_LABELS, episodeTheme } from "../data/labels";
+import { L } from "../i18n";
 import { getDecisionTitle, getDutyCard, getDutyTitle, getRightTitle } from "../data/cards";
 import { createCitizens, citizenProfileMap } from "../domain/citizens";
 import { pickEvent } from "../domain/simulator";
@@ -33,6 +34,87 @@ function railHtml(state: NationState): string {
         `;
       }).join("")}
     </ol>
+  `;
+}
+
+function breakdownHtml(result: ReturnType<typeof getOrPlayCurrentEpisode>): string {
+  if (!result.breakdown || result.breakdown.length === 0) return "";
+  const byNeed = new Map<string, { event: number; budget: number; rights: number; duty: number; decision: number; total: number; count: number }>();
+  for (const row of result.breakdown) {
+    const entry = byNeed.get(row.need) ?? { event: 0, budget: 0, rights: 0, duty: 0, decision: 0, total: 0, count: 0 };
+    entry.event += row.event;
+    entry.budget += row.budget;
+    entry.rights += row.rights;
+    entry.duty += row.duty;
+    entry.decision += row.decision;
+    entry.total += row.total;
+    entry.count += 1;
+    byNeed.set(row.need, entry);
+  }
+  const fmt = (value: number) => {
+    const rounded = Math.round(value * 10) / 10;
+    return rounded > 0 ? `+${rounded}` : String(rounded);
+  };
+  const rows = [...byNeed.entries()];
+  return `
+    <h3 class="why-subtitle">${L("필요별 기여도 분해 (시민 평균, 점)", "Contribution breakdown by need (citizen average, points)")}</h3>
+    <div class="table-scroll">
+      <table class="data-table why-breakdown-table">
+        <caption>${L("이번 에피소드에서 필요 변화를 만든 몫", "What moved each need in this episode")}</caption>
+        <thead>
+          <tr>
+            <th scope="col">${L("필요", "Need")}</th>
+            <th scope="col">${L("사건 압력", "Event pressure")}</th>
+            <th scope="col">${L("예산", "Budget")}</th>
+            <th scope="col">${L("권리", "Rights")}</th>
+            <th scope="col">${L("의무", "Duty")}</th>
+            <th scope="col">${L("의사결정", "Decision")}</th>
+            <th scope="col">${L("합계", "Total")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              ([need, entry]) => `
+                <tr>
+                  <th scope="row">${NEED_LABELS[need as keyof typeof NEED_LABELS]}</th>
+                  <td>${fmt(entry.event / entry.count)}</td>
+                  <td>${fmt(entry.budget / entry.count)}</td>
+                  <td>${fmt(entry.rights / entry.count)}</td>
+                  <td>${fmt(entry.duty / entry.count)}</td>
+                  <td>${fmt(entry.decision / entry.count)}</td>
+                  <td><strong>${fmt(entry.total / entry.count)}</strong></td>
+                </tr>`,
+            )
+            .join("")}
+        </tbody>
+      </table>
+    </div>
+    <p class="why-note">${L("예산 몫은 사건 압력을 예산이 키우거나 줄인 정도예요. 부정적인 사건 압력에는 예산이 완화 요인으로 작용해 +(플러스)로 나타나요. 시민마다 활성 필요 3개만 계산하므로 표의 평균은 그 필요를 가진 시민들의 평균이에요.", "The budget column shows how much the budget amplified or cushioned the event pressure. For negative pressure, budget relief appears as a positive value. Only each citizen's three active needs are counted, so averages include only citizens with that need.")}</p>
+  `;
+}
+
+function episodeNoteHtml(state: NationState, current: number): string {
+  const note = state.episodeNotes?.find((entry) => entry.episode === current);
+  return `
+    <section class="content-section episode-note-section" aria-labelledby="episode-note-title">
+      <h2 id="episode-note-title">${L("이번 결정, 누가 만족하고 누가 불편했나요?", "Who was satisfied and who was uneasy?")}</h2>
+      <p class="section-hint">${L("다음으로 넘어가기 전에 한 줄씩 적어 두면 결과 화면과 인쇄 요약에 모여요. 선택 사항이에요.", "Jot a line before moving on. Your notes collect on the results screen and printed summary. Optional.")}</p>
+      <div class="episode-note-grid">
+        <div class="field">
+          <label for="episode-note-satisfied">${L("가장 만족했을 시민", "Most satisfied citizen")}</label>
+          <input id="episode-note-satisfied" class="input" type="text" maxlength="30" autocomplete="off" data-episode-note="satisfied" value="${esc(note?.satisfied ?? "")}" placeholder="${L("이름이나 짧은 메모", "Name or short note")}" />
+        </div>
+        <div class="field">
+          <label for="episode-note-uneasy">${L("가장 불편했을 시민", "Most uneasy citizen")}</label>
+          <input id="episode-note-uneasy" class="input" type="text" maxlength="30" autocomplete="off" data-episode-note="uneasy" value="${esc(note?.uneasy ?? "")}" placeholder="${L("이름이나 짧은 메모", "Name or short note")}" />
+        </div>
+        <div class="field episode-note-wide">
+          <label for="episode-note-text">${L("한 줄 메모", "One-line note")} <span class="label-note">${L("최대 140자", "up to 140 characters")}</span></label>
+          <input id="episode-note-text" class="input" type="text" maxlength="140" autocomplete="off" data-episode-note="note" value="${esc(note?.note ?? "")}" placeholder="${L("왜 그렇게 생각했나요?", "Why do you think so?")}" />
+        </div>
+      </div>
+    </section>
   `;
 }
 
@@ -74,6 +156,7 @@ function whyTableHtml(state: NationState, result: ReturnType<typeof getOrPlayCur
       </table>
     </div>
     <p class="why-note">필요 변화는 사건의 필요 압력 × 예산 적합도 × 시민 민감도에 권리·의무·의사결정 보정을 더해 계산해요. 지표는 시민 필요 기본값에 조항·예산·과정 보정을 더하며, 모든 계수는 공개된 계수표에 있어요.</p>
+    ${breakdownHtml(result)}
   `;
 }
 
@@ -135,6 +218,8 @@ export function renderEpisode(app: HTMLElement, options: { flash?: string | null
 
           <p class="scene-banner"><span class="scene-banner-label">이번 장면</span> ${esc(result.sceneLine)}</p>
 
+          ${episodeNoteHtml(state, current)}
+
           <details class="why-details" id="why-details">
             <summary>왜 이렇게 됐나요?</summary>
             <div class="why-body">
@@ -191,6 +276,13 @@ export function renderEpisode(app: HTMLElement, options: { flash?: string | null
   `;
 
   renderShell(app, { route: "episode", mainHtml, flash: options.flash ?? null });
+
+  qsa<HTMLInputElement>(app, "[data-episode-note]").forEach((input) => {
+    input.addEventListener("input", () => {
+      const key = input.dataset.episodeNote as "satisfied" | "uneasy" | "note";
+      setEpisodeNote(current, { [key]: input.value });
+    });
+  });
 
   qs<HTMLButtonElement>(app, "#next-episode").addEventListener("click", () => {
     const { completed } = goToNextEpisode();

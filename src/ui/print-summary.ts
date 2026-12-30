@@ -1,4 +1,5 @@
 import { esc, formatDateTime } from "../app/dom";
+import { L } from "../i18n";
 import { clauseSummaryLines } from "../domain/ending";
 import { SCENARIO_BY_ID } from "../data/scenarios";
 import {
@@ -116,6 +117,28 @@ export function renderPrintSummary(state: NationState, report: EndingReport): st
             .join("")}
         </ol>
       </section>
+
+      ${
+        state.episodeNotes && state.episodeNotes.some((note) => note.satisfied || note.uneasy || note.note)
+          ? `
+      <section class="print-section">
+        <h2>${L("에피소드별 모둠 메모", "Episode-by-episode group notes")}</h2>
+        <table class="print-table print-notes-table">
+          <caption class="sr-only">${L("에피소드별 모둠 성찰 메모", "Group reflection notes by episode")}</caption>
+          <thead><tr><th scope="col">${L("회", "Ep.")}</th><th scope="col">${L("가장 만족한 시민", "Most satisfied")}</th><th scope="col">${L("가장 불편한 시민", "Most uneasy")}</th><th scope="col">${L("한 줄 메모", "Note")}</th></tr></thead>
+          <tbody>
+            ${state.episodeNotes
+              .filter((note) => note.satisfied || note.uneasy || note.note)
+              .map(
+                (note) =>
+                  `<tr><th scope="row">${note.episode}</th><td>${esc(note.satisfied || "—")}</td><td>${esc(note.uneasy || "—")}</td><td${note.note ? " data-i18n-skip" : ""}>${esc(note.note || "—")}</td></tr>`,
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </section>`
+          : ""
+      }
 
       <section class="print-section print-page-break">
         <h2>시민 6명의 한 달</h2>

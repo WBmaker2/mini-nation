@@ -7,7 +7,11 @@ export type RouteName =
   | "cards"
   | "settings"
   | "meeting"
-  | "teacher";
+  | "teacher"
+  | "class-mode"
+  | "worksheet"
+  | "class-charter"
+  | "lesson-kit";
 
 const ROUTES: RouteName[] = [
   "home",
@@ -19,6 +23,10 @@ const ROUTES: RouteName[] = [
   "settings",
   "meeting",
   "teacher",
+  "class-mode",
+  "worksheet",
+  "class-charter",
+  "lesson-kit",
 ];
 
 /** "#/builder" → "builder". 모르는 경로는 home으로 보낸다. */

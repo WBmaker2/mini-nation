@@ -12,9 +12,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "validate:content": "node scripts/validate-content.mjs",
-    "check": "npm run validate:content && npm run test && npm run build"
+    "check": "npm run validate:content && npm run report:balance && npm run test && npm run build",
+    "report:balance": "node scripts/balance-report.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "happy-dom": "^21.0.4",
     "typescript": "^5.9.3",

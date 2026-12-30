@@ -12,6 +12,7 @@ import {
 } from "../app/store";
 import { showToast } from "../app/toast";
 import { METRIC_LABELS, METRIC_MARKS } from "../data/labels";
+import { L } from "../i18n";
 import { SCENARIO_BY_ID } from "../data/scenarios";
 import { encodeConstitution } from "../domain/constitution";
 import { buildEnding, clauseSummaryLines } from "../domain/ending";
@@ -30,6 +31,9 @@ import { renderShell } from "./shell";
 function resultContent(state: NationState, report: EndingReport, initial: NationState["indicators"]): string {
   const clauses = clauseSummaryLines(state);
   const answers = report.questions.map((_, index) => state.finalReflection[index]?.a ?? "");
+  const episodeNotes = (state.episodeNotes ?? []).filter(
+    (note) => note.satisfied || note.uneasy || note.note,
+  );
 
   return `
     <div class="container result-page">
@@ -130,6 +134,35 @@ function resultContent(state: NationState, report: EndingReport, initial: Nation
             .join("")}
         </div>
       </section>
+
+      ${
+        episodeNotes.length > 0
+          ? `
+      <section class="result-section" aria-labelledby="result-notes-title">
+        <div class="section-heading">
+          <p class="section-index">${L("메모", "Notes")}</p>
+          <div>
+            <h2 id="result-notes-title">${L("에피소드별 모둠 메모", "Episode-by-episode group notes")}</h2>
+            <p>${L("에피소드 직후 적은 ‘가장 만족한 시민 / 가장 불편한 시민 / 한 줄 메모’를 모았어요.", "Collected from your quick notes after each episode: most satisfied, most uneasy, and a one-line thought.")}</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table notes-table">
+            <caption>${L("에피소드별 모둠 성찰 메모", "Group reflection notes by episode")}</caption>
+            <thead><tr><th scope="col">${L("회", "Ep.")}</th><th scope="col">${L("사건", "Event")}</th><th scope="col">${L("가장 만족한 시민", "Most satisfied")}</th><th scope="col">${L("가장 불편한 시민", "Most uneasy")}</th><th scope="col">${L("한 줄 메모", "Note")}</th></tr></thead>
+            <tbody>
+              ${episodeNotes
+                .map((note) => {
+                  const result = report.history.find((entry) => entry.episode === note.episode);
+                  return `<tr><th scope="row">${note.episode}</th><td>${esc(result?.eventTitle ?? "")}</td><td>${esc(note.satisfied || "—")}</td><td>${esc(note.uneasy || "—")}</td><td${note.note ? " data-i18n-skip" : ""}>${esc(note.note || "—")}</td></tr>`;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>`
+          : ""
+      }
 
       <section class="result-section" aria-labelledby="result-citizens-title">
         <div class="section-heading">

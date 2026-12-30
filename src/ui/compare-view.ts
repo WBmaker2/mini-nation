@@ -4,6 +4,7 @@ import { showToast } from "../app/toast";
 import { NEED_LABELS } from "../data/labels";
 import { SCENARIO_BY_ID } from "../data/scenarios";
 import { compareNations, compareThreeNations } from "../domain/compare";
+import { L } from "../i18n";
 import { decodeConstitution, encodeConstitution } from "../domain/constitution";
 import { clauseSummaryLines } from "../domain/ending";
 import { runFullNation } from "../domain/simulator";
@@ -124,6 +125,18 @@ function threeWayHtml(board: ReturnType<typeof compareThreeNations>): string {
               .join("")}
           </tbody>
         </table>
+      </div>
+      <div class="three-way-gaps">
+        <h3>${L("세 헌법 모두에서 평균이 낮은 필요", "Needs with the lowest average across all three")}</h3>
+        <ul>
+          ${board.commonGaps
+            .map(
+              (gap) =>
+                `<li><strong>${esc(gap.label)}</strong> — ${L("세 헌법 평균", "3-constitution average")} <strong>${gap.average}</strong> (${gap.values.join(" / ")})${gap.average < 60 ? ` <span class="gap-flag">${L("공통으로 놓친 필요", "common gap")}</span>` : ""}</li>`,
+            )
+            .join("")}
+        </ul>
+        <p class="side-note">${L("세 헌법의 시민 필요를 필요별로 평균 낸 값이에요. 60 미만이면 세 헌법 모두에서 그 필요가 충분히 채워지지 않았다는 뜻이에요.", "Each value averages the active needs across the three constitutions. Below 60 means that need was not well met in any of the three.")}</p>
       </div>
       <p class="side-note">${board.seedSame && board.scenarioSame ? "세 헌법 모두 시드와 시나리오가 같아 같은 시민·사건에서 출발했어요." : "시드나 시나리오가 다른 헌법이 있어 사건이 조금씩 다를 수 있어요. 지표 차이를 읽을 때 함께 기억해 주세요."}</p>
     </section>
@@ -409,6 +422,9 @@ export function renderCompare(app: HTMLElement, options: { flash?: string | null
           <p class="kicker">같은 시민, 다른 헌법</p>
           <h1>헌법 비교</h1>
           <p class="page-lead">내 헌법의 결과와 친구의 헌법 코드를 나란히 놓고, 지표·시민 필요·장면이 어떻게 다른지 살펴봐요. 친구 코드를 하나 더 넣으면 최대 3개까지 표로 비교해요. 어느 헌법이 더 낫다고 정하지 않아요.</p>
+          <div class="form-actions compare-top-actions">
+            <a class="btn btn-secondary" href="#/worksheet">${L("모둠 비교 워크시트 인쇄", "Print group comparison worksheet")}</a>
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { openDialog } from "../app/dialog";
+import { L } from "../i18n";
 import { esc, formatDate, formatDateTime, qs, qsa } from "../app/dom";
 import { navigate } from "../app/router";
 import {
@@ -192,6 +193,35 @@ export function renderHome(app: HTMLElement, options: { flash?: string | null } 
           <p>“왜 이 조항을 골랐나” 발표 메모와 역할 분담을 적어 A4 한 장으로 인쇄해요.</p>
           <a class="btn btn-secondary" href="#/meeting-card">회의 기록 카드 만들기</a>
         </article>
+      </section>
+
+      <section class="home-tools-strip" aria-labelledby="home-tools-title">
+        <div class="panel-head-row">
+          <h2 id="home-tools-title">${L("수업에 바로 쓰는 도구", "Ready-to-use classroom tools")}</h2>
+          <span class="panel-note">${L("서버 없이 이 기기에서 동작", "Runs on this device without a server")}</span>
+        </div>
+        <div class="home-tools-grid">
+          <a class="home-tool-card" href="#/class-mode">
+            <span class="home-tool-index">01</span>
+            <strong>${L("수업 진행 모드", "Class mode")}</strong>
+            <span>${L("40분 타이머 · 4단계 체크 · 모둠 역할", "40-minute timer · 4-step checklist · group roles")}</span>
+          </a>
+          <a class="home-tool-card" href="#/worksheet">
+            <span class="home-tool-index">02</span>
+            <strong>${L("모둠 비교 워크시트", "Group comparison worksheet")}</strong>
+            <span>${L("두 헌법 비교표 + 토론 질문 A4 2장", "Two-constitution tables + discussion questions, 2 A4 pages")}</span>
+          </a>
+          <a class="home-tool-card" href="#/class-charter">
+            <span class="home-tool-index">03</span>
+            <strong>${L("우리 반 헌법 활동지", "Our class constitution")}</strong>
+            <span>${L("가상 헌법을 우리 반 약속으로, A4 1장", "Turn the imaginary constitution into class promises, 1 A4 page")}</span>
+          </a>
+          <a class="home-tool-card" href="#/lesson-kit">
+            <span class="home-tool-index">04</span>
+            <strong>${L("수업안·평가 루브릭", "Lesson plan & rubric")}</strong>
+            <span>${L("40분 수업안 · 토론 질문 · 4기준 루브릭", "40-minute plan · discussion questions · 4-criteria rubric")}</span>
+          </a>
+        </div>
       </section>
     </div>
   `;

@@ -77,6 +77,10 @@ export function renderTeacher(app: HTMLElement, options: { flash?: string | null
             <h2>함께 쓰는 도구</h2>
             <p class="section-hint">수업 준비에 필요한 다른 도구로 바로 가요.</p>
             <div class="teacher-links">
+              <a class="btn btn-secondary" href="#/class-mode">수업 진행 모드</a>
+              <a class="btn btn-secondary" href="#/worksheet">모둠 비교 워크시트</a>
+              <a class="btn btn-secondary" href="#/class-charter">우리 반 헌법 활동지</a>
+              <a class="btn btn-secondary" href="#/lesson-kit">수업안·평가 루브릭</a>
               <a class="btn btn-secondary" href="#/meeting-card">모둠 회의 기록 카드</a>
               <a class="btn btn-secondary" href="#/cards">조항 카드 인쇄</a>
             </div>

@@ -1,5 +1,3 @@
-import dictionary from "./en.json";
-
 type Language = "ko" | "en";
 
 interface CompiledPattern {
@@ -40,17 +38,37 @@ function compilePattern(korean: string, english: string): CompiledPattern | null
   }
 }
 
-for (const [korean, english] of Object.entries(dictionary.entries as Record<string, string>)) {
-  if (!/[가-힣]/.test(korean)) continue;
-  if (korean.includes("⟦")) {
-    const compiled = compilePattern(korean, english);
-    if (compiled) PATTERNS.push(compiled);
-  } else {
-    EXACT[korean] = english;
+let dictionaryLoaded = false;
+let dictionaryLoading: Promise<void> | null = null;
+
+function buildDictionary(entries: Record<string, string>): void {
+  for (const key of Object.keys(EXACT)) delete EXACT[key];
+  PATTERNS.length = 0;
+  for (const [korean, english] of Object.entries(entries)) {
+    if (!/[가-힣]/.test(korean)) continue;
+    if (korean.includes("⟦")) {
+      const compiled = compilePattern(korean, english);
+      if (compiled) PATTERNS.push(compiled);
+    } else {
+      EXACT[korean] = english;
+    }
   }
+  // 더 구체적인(고정 글자가 많은) 템플릿을 먼저 적용한다.
+  PATTERNS.sort((a, b) => b.weight - a.weight);
+  dictionaryLoaded = true;
 }
-// 더 구체적인(고정 글자가 많은) 템플릿을 먼저 적용한다.
-PATTERNS.sort((a, b) => b.weight - a.weight);
+
+/** 영어 사전을 지연 로딩한다. 한국어만 쓰는 방문자는 이 청크를 받지 않는다. */
+export function loadEnglishDictionary(): Promise<void> {
+  if (dictionaryLoaded) return Promise.resolve();
+  if (!dictionaryLoading) {
+    dictionaryLoading = import("./en.json").then((module) => {
+      const data = module.default as unknown as { entries: Record<string, string> };
+      buildDictionary(data.entries);
+    });
+  }
+  return dictionaryLoading;
+}
 
 const KOREAN = /[가-힣]/;
 
@@ -394,23 +412,10 @@ function translateTree(root: Node): void {
 }
 
 let observer: MutationObserver | null = null;
-let active = false;
+let translatorEnabled = false;
 
-/**
- * 영어 모드일 때 문서 전체와 앞으로 추가되는 DOM(재렌더링·모달·토스트·인쇄 시트)을
- * 사전으로 번역한다. 한국어 모드에서는 아무 일도 하지 않는다.
- */
-export function applyLanguage(language: Language): void {
-  if (typeof document === "undefined") return;
-  document.documentElement.lang = language === "en" ? "en" : "ko";
-  if (language !== "en") {
-    observer?.disconnect();
-    observer = null;
-    active = false;
-    return;
-  }
-  if (active) return;
-  active = true;
+function startTranslator(): void {
+  if (observer) return;
   translateTree(document.documentElement);
   observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
@@ -431,4 +436,35 @@ export function applyLanguage(language: Language): void {
     attributes: true,
     attributeFilter: ["aria-label", "placeholder", "title", "alt"],
   });
+}
+
+/**
+ * 영어 모드일 때 문서 전체와 앞으로 추가되는 DOM(재렌더링·모달·토스트·인쇄 시트)을
+ * 사전으로 번역한다. 사전은 동적 import로 불러오고 한국어 모드에서는 아무 일도 하지 않는다.
+ */
+export function applyLanguage(language: Language): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = language === "en" ? "en" : "ko";
+  if (language !== "en") {
+    translatorEnabled = false;
+    observer?.disconnect();
+    observer = null;
+    return;
+  }
+  translatorEnabled = true;
+  if (dictionaryLoaded) {
+    startTranslator();
+    return;
+  }
+  void loadEnglishDictionary().then(() => {
+    if (translatorEnabled) startTranslator();
+  });
+}
+
+/**
+ * 새 화면에서 한국어/영어 문구를 바로 고를 때 쓰는 도우미.
+ * 영어 모드에서도 사전 로딩을 기다리지 않고 새 기능 화면이 즉시 영어로 보인다.
+ */
+export function L(korean: string, english: string): string {
+  return typeof document !== "undefined" && document.documentElement.lang === "en" ? english : korean;
 }

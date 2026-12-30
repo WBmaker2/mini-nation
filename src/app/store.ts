@@ -28,11 +28,14 @@ import {
 import type {
   BudgetKey,
   CardPackFile,
+  ClassCharter,
   Constitution,
   DecisionId,
   Draft,
   DutyId,
+  EpisodeNote,
   EpisodeResult,
+  LessonProgress,
   MeetingNotes,
   NationState,
   PackId,
@@ -50,15 +53,21 @@ import {
   clearAllData,
   clearCustomCardPack,
   clearState,
+  DEFAULT_CLASS_CHARTER,
+  DEFAULT_LESSON_PROGRESS,
+  loadClassCharter,
   loadCustomCardPack,
   loadDraft,
+  loadLessonProgress,
   loadMeetingNotes,
   loadRuns,
   loadSettings,
   loadState,
   removeRun,
+  saveClassCharter,
   saveCustomCardPack,
   saveDraft,
+  saveLessonProgress,
   saveMeetingNotes,
   saveSettings,
   saveState,
@@ -144,6 +153,8 @@ export interface AppStore {
   compareThirdLabel: string;
   compareBaseLabel: string;
   meeting: MeetingNotes;
+  classCharter: ClassCharter;
+  lesson: LessonProgress;
   flash: string | null;
 }
 
@@ -159,6 +170,8 @@ export const store: AppStore = {
   compareThirdLabel: "",
   compareBaseLabel: "",
   meeting: { ...DEFAULT_MEETING_NOTES, reasons: ["", "", "", "", ""] },
+  classCharter: { ...DEFAULT_CLASS_CHARTER },
+  lesson: { ...DEFAULT_LESSON_PROGRESS, roles: ["", "", "", ""] },
   flash: null,
 };
 
@@ -215,6 +228,12 @@ export function initStore(): void {
   store.runs = loadRuns();
   store.settings = loadSettings();
   store.meeting = loadMeetingNotes();
+  store.classCharter = loadClassCharter();
+  store.lesson = loadLessonProgress();
+  if (store.lesson.running && store.lesson.startedAt) {
+    const extra = Math.max(0, Math.floor((Date.now() - store.lesson.startedAt) / 1000));
+    store.lesson = { ...store.lesson, elapsed: Math.min(40 * 60, store.lesson.elapsed + extra), startedAt: Date.now() };
+  }
   store.compareBase = null;
   store.compareRight = null;
   store.compareThird = null;
@@ -532,6 +551,8 @@ export function deleteAllUserData(): void {
   store.runs = [];
   store.settings = { ...DEFAULT_SETTINGS };
   store.meeting = { ...DEFAULT_MEETING_NOTES, reasons: ["", "", "", "", ""] };
+  store.classCharter = { ...DEFAULT_CLASS_CHARTER };
+  store.lesson = { ...DEFAULT_LESSON_PROGRESS, roles: ["", "", "", ""] };
   store.compareBase = null;
   store.compareRight = null;
   store.compareThird = null;
@@ -622,3 +643,64 @@ export function isValidDuty(value: unknown): value is DutyId {
 }
 
 export { topSceneLine };
+
+
+// ── 개선 단계: 에피소드 성찰 메모·우리 반 헌법·수업 진행 ──────────────
+
+/** 에피소드 직후 적는 “가장 만족한 시민 / 가장 불편한 시민 / 한 줄 메모”를 저장한다. */
+export function setEpisodeNote(
+  episode: EpisodeNote["episode"],
+  patch: Partial<Omit<EpisodeNote, "episode">>,
+): void {
+  const state = store.state;
+  if (!state) return;
+  const notes = [...(state.episodeNotes ?? [])];
+  const index = notes.findIndex((entry) => entry.episode === episode);
+  const current: EpisodeNote =
+    index >= 0 ? notes[index] : { episode, satisfied: "", uneasy: "", note: "" };
+  const next: EpisodeNote = {
+    episode,
+    satisfied: cleanSingleLine(patch.satisfied ?? current.satisfied, 30),
+    uneasy: cleanSingleLine(patch.uneasy ?? current.uneasy, 30),
+    note: cleanSingleLine(patch.note ?? current.note, 140),
+  };
+  if (index >= 0) notes[index] = next;
+  else notes.push(next);
+  notes.sort((a, b) => a.episode - b.episode);
+  state.episodeNotes = notes.slice(0, 6);
+  saveState(state);
+}
+
+export function updateClassCharter(patch: Partial<ClassCharter>): void {
+  const merged: ClassCharter = { ...store.classCharter, ...patch };
+  const clampBudget = (value: unknown, fallback: number): number => {
+    const number = typeof value === "number" && Number.isFinite(value) ? Math.round(value) : fallback;
+    return Math.min(12, Math.max(0, number));
+  };
+  const next: ClassCharter = {
+    className: cleanSingleLine(merged.className, 24),
+    right1: cleanSingleLine(merged.right1, 80),
+    right2: cleanSingleLine(merged.right2, 80),
+    decision: cleanSingleLine(merged.decision, 80),
+    budgetLesson: clampBudget(merged.budgetLesson, store.classCharter.budgetLesson),
+    budgetPlay: clampBudget(merged.budgetPlay, store.classCharter.budgetPlay),
+    budgetCare: clampBudget(merged.budgetCare, store.classCharter.budgetCare),
+    duty: cleanSingleLine(merged.duty, 80),
+    promise: cleanSingleLine(merged.promise, 160),
+  };
+  store.classCharter = next;
+  saveClassCharter(next);
+}
+
+export function updateLessonProgress(patch: Partial<LessonProgress>): void {
+  const next: LessonProgress = {
+    ...store.lesson,
+    ...patch,
+    roles: (patch.roles ?? store.lesson.roles).map((role) => cleanSingleLine(role, 24)) as LessonProgress["roles"],
+  };
+  next.currentStep = Math.min(3, Math.max(0, Math.round(next.currentStep)));
+  next.done = [...new Set(next.done.filter((step) => [0, 1, 2, 3].includes(step)))].sort();
+  next.elapsed = Math.min(40 * 60, Math.max(0, Math.floor(next.elapsed)));
+  store.lesson = next;
+  saveLessonProgress(next);
+}

@@ -15,6 +15,12 @@ import {
   STORAGE_KEYS,
   addRun,
   cleanMultiline,
+  exportBackupBundle,
+  importBackupBundle,
+  loadClassCharter,
+  loadLessonProgress,
+  saveClassCharter,
+  saveLessonProgress,
   cleanSingleLine,
   clearAllData,
   loadCustomCardPack,
@@ -254,5 +260,65 @@ describe("Phase 4 저장", () => {
     expect(loadCustomCardPack()).toEqual(pack);
     clearAllData();
     expect(loadCustomCardPack()).toBeNull();
+  });
+});
+
+
+describe("개선 단계 저장", () => {
+  it("우리 반 헌법과 수업 진행 상태를 저장·복원한다", () => {
+    saveClassCharter({
+      className: "6학년 3반",
+      right1: "누구나 의견을 말해요",
+      right2: "쉬고 싶을 때 쉬어요",
+      decision: "숙의 합의",
+      budgetLesson: 5,
+      budgetPlay: 3,
+      budgetCare: 4,
+      duty: "서로의 이야기를 끝까지 들어요",
+      promise: "매일 아침 인사해요",
+    });
+    const charter = loadClassCharter();
+    expect(charter.className).toBe("6학년 3반");
+    expect(charter.budgetLesson + charter.budgetPlay + charter.budgetCare).toBe(12);
+    saveLessonProgress({ currentStep: 2, done: [0, 1, 1], roles: ["하람", "", "", ""], elapsed: 632, running: true, startedAt: 123456 });
+    const lesson = loadLessonProgress();
+    expect(lesson.currentStep).toBe(2);
+    expect(lesson.done).toEqual([0, 1]);
+    expect(lesson.elapsed).toBe(632);
+    expect(lesson.running).toBe(true);
+    expect(lesson.roles[0]).toBe("하람");
+  });
+
+  it("에피소드 성찰 메모가 있는 상태를 저장·복원하고, 없던 예전 상태도 빈 메모로 읽는다", () => {
+    const state = runFullNation(4821, constitution, { nationName: "메모 나라" });
+    state.episodeNotes = [{ episode: 1, satisfied: "하람", uneasy: "나루", note: "질문이 좋았어요." }];
+    saveState(state);
+    expect(loadState()!.episodeNotes).toEqual(state.episodeNotes);
+    const legacy = JSON.parse(JSON.stringify(state));
+    delete legacy.episodeNotes;
+    localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(legacy));
+    const loaded = loadState();
+    expect(loaded).not.toBeNull();
+    expect(loaded!.episodeNotes).toEqual([]);
+  });
+
+  it("백업 번들로 내보내고 다시 가져오며, 잘못된 백업은 거부한다", () => {
+    addRun(makeRun(1));
+    saveClassCharter({ ...loadClassCharter(), className: "백업 반" });
+    const bundle = exportBackupBundle();
+    expect(bundle.format).toBe("mini-nation-backup");
+    expect(bundle.version).toBe(1);
+    expect(bundle.data.runs).toBeDefined();
+    expect(bundle.data.classCharter).toBeDefined();
+    clearAllData();
+    expect(loadRuns()).toEqual([]);
+    const result = importBackupBundle(bundle);
+    expect(result.ok).toBe(true);
+    expect(result.imported).toContain("runs");
+    expect(loadRuns()).toHaveLength(1);
+    expect(loadClassCharter().className).toBe("백업 반");
+    expect(importBackupBundle({ format: "other", version: 1, data: {} }).ok).toBe(false);
+    expect(importBackupBundle({ format: "mini-nation-backup", version: 2, data: {} }).ok).toBe(false);
+    expect(importBackupBundle(null).ok).toBe(false);
   });
 });

@@ -651,3 +651,374 @@
     color: #000000 !important;
   }
 }
+
+/* ── 개선 단계: 성찰 메모·비교 워크시트·우리 반 헌법·수업안 ───────── */
+@media print {
+  .print-notes-table {
+    font-size: 7.6pt;
+  }
+
+  .worksheet-print-sheet .worksheet-doc,
+  .charter-print-sheet .charter-doc,
+  .lesson-kit-print-sheet .lesson-kit-doc {
+    color: #000000 !important;
+    font-family: var(--font-sans);
+    font-size: 9pt;
+    line-height: 1.42;
+  }
+
+  .worksheet-print-sheet .worksheet-doc p,
+  .worksheet-print-sheet .worksheet-doc h2,
+  .worksheet-print-sheet .worksheet-doc th,
+  .worksheet-print-sheet .worksheet-doc td,
+  .charter-print-sheet .charter-doc p,
+  .charter-print-sheet .charter-doc h2,
+  .charter-print-sheet .charter-doc strong,
+  .charter-print-sheet .charter-doc span,
+  .lesson-kit-print-sheet .lesson-kit-doc p,
+  .lesson-kit-print-sheet .lesson-kit-doc h2,
+  .lesson-kit-print-sheet .lesson-kit-doc th,
+  .lesson-kit-print-sheet .lesson-kit-doc td,
+  .lesson-kit-print-sheet .lesson-kit-doc li,
+  .lesson-kit-print-sheet .lesson-kit-doc strong {
+    color: #000000 !important;
+  }
+
+  .worksheet-print-sheet .worksheet-head,
+  .charter-print-sheet .charter-head,
+  .lesson-kit-print-sheet .kit-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6mm;
+    padding-bottom: 2.5mm;
+    margin-bottom: 2.5mm;
+    border-bottom: 1.2pt solid #000000;
+  }
+
+  .worksheet-print-sheet .worksheet-kicker,
+  .charter-print-sheet .charter-kicker,
+  .lesson-kit-print-sheet .kit-kicker {
+    margin: 0 0 1mm;
+    color: #000000 !important;
+    font-size: 7.4pt;
+    font-weight: 700;
+  }
+
+  .worksheet-print-sheet .worksheet-title,
+  .charter-print-sheet .charter-title,
+  .lesson-kit-print-sheet .kit-title {
+    margin: 0;
+    color: #000000 !important;
+    font-size: 17pt;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .worksheet-print-sheet .worksheet-meta,
+  .charter-print-sheet .charter-meta,
+  .lesson-kit-print-sheet .kit-meta {
+    flex: 0 0 auto;
+    font-size: 8pt;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .worksheet-print-sheet .worksheet-meta p,
+  .charter-print-sheet .charter-meta p,
+  .lesson-kit-print-sheet .kit-meta p {
+    margin: 0;
+  }
+
+  .worksheet-print-sheet .worksheet-info,
+  .charter-print-sheet .charter-intro,
+  .lesson-kit-print-sheet .kit-lead {
+    margin: 0 0 2mm;
+    font-size: 8.2pt;
+    line-height: 1.45;
+  }
+
+  .worksheet-print-sheet .worksheet-warning {
+    margin: 0 0 2mm;
+    padding: 1.4mm 2mm;
+    border-left: 3pt solid #000000;
+    background: #f0f0f0;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  .worksheet-print-sheet .worksheet-section,
+  .lesson-kit-print-sheet .kit-section,
+  .charter-print-sheet .charter-doc section {
+    margin-top: 3mm;
+  }
+
+  .worksheet-print-sheet .worksheet-doc h2,
+  .charter-print-sheet .charter-doc h2,
+  .lesson-kit-print-sheet .lesson-kit-doc h2 {
+    margin: 0 0 1.5mm;
+    padding-bottom: 0.7mm;
+    border-bottom: 0.8pt solid #000000;
+    font-size: 10pt;
+    line-height: 1.25;
+    break-after: avoid;
+  }
+
+  .worksheet-print-sheet .worksheet-table,
+  .lesson-kit-print-sheet .kit-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 7.7pt;
+    line-height: 1.38;
+  }
+
+  .worksheet-print-sheet .worksheet-table th,
+  .worksheet-print-sheet .worksheet-table td,
+  .lesson-kit-print-sheet .kit-table th,
+  .lesson-kit-print-sheet .kit-table td {
+    padding: 1.2mm 1.5mm;
+    border: 0.5pt solid #000000;
+    color: #000000 !important;
+    text-align: left;
+    vertical-align: top;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .worksheet-print-sheet .worksheet-table thead th,
+  .lesson-kit-print-sheet .kit-table thead th {
+    background: #f0f0f0;
+    font-size: 7.3pt;
+    font-weight: 700;
+  }
+
+  .worksheet-print-sheet .worksheet-table tbody th {
+    background: #fafafa;
+    font-weight: 700;
+  }
+
+  .worksheet-print-sheet .worksheet-sub {
+    display: block;
+    color: #000000 !important;
+    font-size: 6.8pt;
+    font-weight: 400;
+  }
+
+  .worksheet-print-sheet .worksheet-table tr,
+  .worksheet-print-sheet .worksheet-lines span,
+  .lesson-kit-print-sheet .kit-table tr {
+    break-inside: avoid;
+  }
+
+  .worksheet-print-sheet .worksheet-blank {
+    min-width: 22mm;
+  }
+
+  .worksheet-print-sheet .worksheet-note,
+  .lesson-kit-print-sheet .kit-note {
+    margin: 1.2mm 0 0;
+    font-size: 7.6pt;
+    line-height: 1.4;
+  }
+
+  .worksheet-print-sheet .worksheet-page-break,
+  .lesson-kit-print-sheet .kit-page-break {
+    break-before: page;
+    page-break-before: always;
+    margin-top: 0;
+  }
+
+  .worksheet-print-sheet .worksheet-citizen-table {
+    font-size: 7.4pt;
+  }
+
+  .worksheet-print-sheet .worksheet-scene-table {
+    font-size: 7.2pt;
+  }
+
+  .worksheet-print-sheet .worksheet-questions ol {
+    margin: 0;
+    padding-left: 5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2mm;
+  }
+
+  .worksheet-print-sheet .worksheet-question {
+    margin: 0 0 0.8mm;
+    font-size: 8.6pt;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .worksheet-print-sheet .worksheet-lines,
+  .lesson-kit-print-sheet .kit-lines,
+  .charter-print-sheet .charter-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 4.6mm;
+    padding-top: 0.8mm;
+  }
+
+  .worksheet-print-sheet .worksheet-lines span,
+  .lesson-kit-print-sheet .kit-lines span,
+  .charter-print-sheet .charter-lines span {
+    display: block;
+    height: 0;
+    border-bottom: 0.5pt solid #555555;
+  }
+
+  .worksheet-print-sheet .worksheet-foot,
+  .charter-print-sheet .charter-foot,
+  .lesson-kit-print-sheet .kit-foot {
+    margin-top: 3mm;
+    padding-top: 1.4mm;
+    border-top: 0.8pt solid #000000;
+    font-size: 7pt;
+    line-height: 1.4;
+  }
+
+  .worksheet-print-sheet .worksheet-foot p,
+  .charter-print-sheet .charter-foot p,
+  .lesson-kit-print-sheet .kit-foot p {
+    margin: 0;
+  }
+
+  /* 우리 반 헌법: A4 1장 */
+  .charter-print-sheet .charter-doc {
+    font-size: 9pt;
+  }
+
+  .charter-print-sheet .charter-articles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.2mm;
+  }
+
+  .charter-print-sheet .charter-articles li {
+    break-inside: avoid;
+  }
+
+  .charter-print-sheet .charter-article-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5mm 1.8mm;
+    margin-bottom: 0.8mm;
+  }
+
+  .charter-print-sheet .charter-no {
+    display: inline-block;
+    padding: 0.15mm 1.2mm;
+    border: 0.5pt solid #000000;
+    color: #000000 !important;
+    font-size: 7pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .charter-print-sheet .charter-article-head strong {
+    font-size: 9.2pt;
+  }
+
+  .charter-print-sheet .charter-value {
+    margin: 0 0 0.6mm;
+    font-size: 9pt;
+    font-weight: 600;
+    line-height: 1.42;
+    white-space: pre-line;
+  }
+
+  .charter-print-sheet .charter-budget {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 6mm;
+    margin: 0.8mm 0 0;
+    padding: 1.2mm 2mm;
+    border: 0.6pt solid #000000;
+    font-size: 8.4pt;
+  }
+
+  .charter-print-sheet .charter-promise .charter-value {
+    padding: 1.4mm 2mm;
+    background: #f4f4f2;
+    border-left: 3pt solid #000000;
+  }
+
+  .charter-print-sheet .charter-sign p {
+    margin: 0 0 1.5mm;
+    font-size: 8.2pt;
+  }
+
+  .charter-print-sheet .charter-signatures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2mm 8mm;
+    font-size: 8.4pt;
+  }
+
+  /* 수업안·루브릭: A4 2장 */
+  .lesson-kit-print-sheet .lesson-kit-doc {
+    font-size: 8.4pt;
+  }
+
+  .lesson-kit-print-sheet .kit-table {
+    font-size: 7.5pt;
+  }
+
+  .lesson-kit-print-sheet .kit-rubric th:first-child,
+  .lesson-kit-print-sheet .kit-rubric td:first-child {
+    width: 16%;
+  }
+
+  .lesson-kit-print-sheet .kit-list {
+    margin: 0;
+    padding-left: 4.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9mm;
+    font-size: 8pt;
+    line-height: 1.42;
+  }
+
+  .lesson-kit-print-sheet .kit-materials {
+    margin: 2mm 0 0;
+    padding: 1.5mm 2mm;
+    border-left: 2.5pt solid #000000;
+    background: #f4f4f2;
+    font-size: 7.8pt;
+  }
+
+  .lesson-kit-print-sheet .kit-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6mm;
+  }
+
+  .lesson-kit-print-sheet .kit-role-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1mm;
+    font-size: 7.8pt;
+    line-height: 1.42;
+  }
+
+  .lesson-kit-print-sheet .kit-feedback {
+    margin-top: 3mm;
+    padding: 2mm 2.5mm;
+    border: 0.6pt solid #000000;
+    break-inside: avoid;
+  }
+
+  .lesson-kit-print-sheet .kit-feedback p {
+    margin: 0 0 1.5mm;
+    font-size: 8.2pt;
+  }
+}

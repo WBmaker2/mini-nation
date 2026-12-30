@@ -116,6 +116,12 @@ describe("3개 헌법 비교 보드와 시나리오", () => {
     }
     expect(board.clauseRows[2].values).toEqual(["다수결", "숙의 합의", "시민 투표+대표자 위임"]);
     expect(board.clauseRows[4].values).toEqual(["이웃 돕기", "세금 내기", "세금 내기"]);
+    expect(board.commonGaps).toHaveLength(2);
+    for (const gap of board.commonGaps) {
+      expect(gap.values).toHaveLength(3);
+      expect(gap.average).toBe(Math.round((gap.values.reduce((a, b) => a + b, 0) / 3) * 10) / 10);
+    }
+    expect(board.commonGaps[0].average).toBeLessThanOrEqual(board.commonGaps[1].average);
     void c;
   });
 

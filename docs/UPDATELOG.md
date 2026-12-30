@@ -13,6 +13,7 @@
   - 설정에 로컬 데이터 JSON 백업·복원을 추가했고, 한국어 초기 전송량을 낮추기 위해 영어 사전을 지연 로딩 청크로 분리했습니다(한국어 초기 JS+CSS 약 106KB gzip). PWA는 새 버전이 준비되면 하단 배너로 새로고침을 안내합니다.
   - 접근성 자동 검사(axe-core)를 Playwright E2E에 추가했고, 수업 도구·영어 모드·인쇄물 E2E를 더해 E2E 명세가 13개가 되었습니다. 단위 테스트는 10개 파일 74개입니다.
   - 새 화면은 한국어·영어 문구를 코드에서 바로 골라(`L(ko, en)`) 영어 모드에서도 즉시 영어로 보입니다.
+  - CI E2E·axe 검사에서 찾은 접근성 문제를 고쳤습니다: 헤더 로고 링크의 접근 가능한 이름이 화면 글자와 어긋나던 문제(`aria-label` 제거, 장식용 `MINI NATION`은 `aria-hidden` 처리).
 - **E2E 자동 검사 파이프라인 추가**
   - `main` 브랜치에 푸시할 때마다 빌드 후 Playwright E2E 명세 9개를 실제 Chromium에서 실행하는 GitHub Actions 워크플로(`.github/workflows/e2e.yml`)를 추가했습니다.
   - 실패한 경우 `test-results`와 `playwright-report`를 CI 산출물로 남기도록 설정했습니다.

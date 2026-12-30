@@ -47,11 +47,11 @@ export function renderShell(app: HTMLElement, options: ShellOptions): void {
     <div class="screen-only ${bodyClass ?? ""}">
       <header class="site-header" role="banner">
         <div class="container header-inner">
-          <a class="brand" href="#/home" aria-label="마이크로 국가 헌법 놀이터 홈">
+          <a class="brand" href="#/home">
             <span class="brand-mark" aria-hidden="true">MN</span>
             <span class="brand-text">
               <span class="brand-name">마이크로 국가 헌법 놀이터</span>
-              <span class="brand-sub">MINI NATION</span>
+              <span class="brand-sub" aria-hidden="true">MINI NATION</span>
             </span>
           </a>
           <nav class="site-nav" aria-label="주요 메뉴">

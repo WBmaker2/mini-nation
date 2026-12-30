@@ -483,7 +483,7 @@ test.describe("개선 단계: 수업 도구·접근성·영어", () => {
     await expect(page.locator("#timer-toggle")).toContainText("Start timer");
     await page.goto("/#/class-charter");
     await expect(page.locator("#main-content h1")).toHaveText("Our class constitution");
-    await expect(page.locator(".charter-title")).toContainText("Our class Constitution");
+    await expect(page.locator("#charter-preview .charter-title")).toContainText("Our class Constitution");
   });
 
   test("자동 접근성 검사: 홈·헌법 빌더·설정에서 심각·치명 위반이 없다", async ({ page }) => {

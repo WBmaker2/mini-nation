@@ -17,7 +17,6 @@ import type { RunSummary } from "../domain/types";
 import { METRIC_KEYS } from "../domain/types";
 import { saveState } from "../storage/local";
 import { citizenPreviewCard } from "./citizen-card";
-import { openGuideDialog } from "./guide";
 import { renderShell } from "./shell";
 
 function progressLabel(completed: boolean, results: number): string {
@@ -282,12 +281,6 @@ function bindHome(app: HTMLElement): void {
     if (!applySeedFromInput()) return;
     prepareBuilderFromHome();
     navigate("builder");
-  });
-
-  qsa<HTMLButtonElement>(app, '[data-action="open-guide"]').forEach((button) => {
-    button.addEventListener("click", () => {
-      void openGuideDialog();
-    });
   });
 
   qsa<HTMLButtonElement>(app, "[data-view-run]").forEach((button) => {

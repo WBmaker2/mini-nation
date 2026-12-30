@@ -67,7 +67,7 @@ export function meetingDocHtml(): string {
       <header class="meeting-doc-head">
         <div>
           <p class="meeting-kicker">마이크로 국가 헌법 놀이터 · 모둠 회의 기록 카드</p>
-          <h1>${esc(notes.groupName || "우리 모둠")}의 헌법 회의</h1>
+          <p class="meeting-doc-title">${esc(notes.groupName || "우리 모둠")}의 헌법 회의</p>
           <p class="meeting-meta">${esc(draft.nationName || "작은 나라")} · 시드 ${draft.seed} · ${esc(scenario.title)}</p>
         </div>
         <div class="meeting-meta-box">

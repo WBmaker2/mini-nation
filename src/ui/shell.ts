@@ -1,4 +1,4 @@
-import { esc } from "../app/dom";
+import { esc, qsa } from "../app/dom";
 import { openGuideDialog } from "./guide";
 
 export type AppRoute =
@@ -73,7 +73,10 @@ export function renderShell(app: HTMLElement, options: ShellOptions): void {
     ${printSheet ? `<div class="print-sheet">${printSheet}</div>` : ""}
   `;
 
-  app.querySelector<HTMLElement>('[data-action="open-guide"]')?.addEventListener("click", () => {
-    void openGuideDialog();
+  // 수업 가이드를 여는 모든 버튼(헤더·홈·빈 비교 화면)을 여기서 한 번만 연결한다.
+  qsa<HTMLElement>(app, '[data-action="open-guide"]').forEach((button) => {
+    button.addEventListener("click", () => {
+      void openGuideDialog();
+    });
   });
 }

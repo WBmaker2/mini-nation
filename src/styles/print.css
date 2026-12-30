@@ -467,7 +467,7 @@
     line-height: 1.45;
   }
 
-  .meeting-print-sheet .meeting-doc h1,
+  .meeting-print-sheet .meeting-doc-title,
   .meeting-print-sheet .meeting-doc h2,
   .meeting-print-sheet .meeting-doc p,
   .meeting-print-sheet .meeting-doc ol,
@@ -492,11 +492,13 @@
     font-weight: 700;
   }
 
-  .meeting-print-sheet .meeting-doc h1 {
+  .meeting-print-sheet .meeting-doc-title {
     margin: 0 0 0.8mm;
     font-size: 18pt;
+    font-weight: 700;
     line-height: 1.15;
     letter-spacing: -0.03em;
+    color: #000000 !important;
   }
 
   .meeting-print-sheet .meeting-meta {

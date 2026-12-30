@@ -3766,7 +3766,6 @@ html[data-motion="reduce"] *::after {
   padding: 1.25rem 1.3rem 1.1rem;
   overflow-wrap: anywhere;
 }
-.meeting-preview h1,
 .meeting-preview h2,
 .meeting-preview p,
 .meeting-preview ol {
@@ -3792,8 +3791,10 @@ html[data-motion="reduce"] *::after {
   letter-spacing: 0.02em;
   color: #b3261e !important;
 }
-.meeting-doc h1 {
+.meeting-doc-title {
   margin: 0 0 0.2rem;
+  font-weight: 800;
+  line-height: 1.2;
   font-size: 1.4rem;
   line-height: 1.2;
   letter-spacing: -0.035em;
